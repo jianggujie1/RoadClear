@@ -1,12 +1,32 @@
 class_name DebrisItem
 extends RigidBody3D
 
-@export var display_name: String = "轮胎"
+enum DebrisType {
+	TIRE,
+	CONE,
+	CRATE,
+	OTHER,
+}
+
+const DEFAULT_NAMES: Dictionary = {
+	DebrisType.TIRE: "轮胎",
+	DebrisType.CONE: "反光锥桶",
+	DebrisType.CRATE: "货箱",
+	DebrisType.OTHER: "散落物",
+}
+
+@export var debris_type: DebrisType = DebrisType.TIRE
+@export var display_name: String = ""
 
 var is_collected: bool = false
 
 var _saved_collision_layer: int = 4
 var _saved_collision_mask: int = 7
+
+
+func _ready() -> void:
+	if display_name.is_empty():
+		display_name = str(DEFAULT_NAMES.get(debris_type, "散落物"))
 
 
 func pickup() -> void:

@@ -1,9 +1,13 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=43 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="1_gm"]
 [ext_resource type="Script" path="res://scripts/warning_light.gd" id="2_warn"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://scenes/debris_tire.tscn" id="4_tire"]
+[ext_resource type="PackedScene" path="res://scenes/debris_cone.tscn" id="5_cone"]
+[ext_resource type="PackedScene" path="res://scenes/debris_crate.tscn" id="6_crate"]
+[ext_resource type="PackedScene" path="res://scenes/road_barrier.tscn" id="7_barrier"]
+[ext_resource type="PackedScene" path="res://assets/models/tire.glb" id="8_tire_model"]
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 1
@@ -113,10 +117,6 @@ albedo_color = Color(0.08, 0.11, 0.16, 1)
 metallic = 0.2
 roughness = 0.15
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truck_wheel"]
-albedo_color = Color(0.08, 0.085, 0.09, 1)
-roughness = 0.92
-
 [sub_resource type="BoxMesh" id="BoxMesh_truck_cab"]
 material = SubResource("StandardMaterial3D_truck_cab")
 size = Vector3(2.3, 1.75, 1.9)
@@ -155,10 +155,6 @@ size = Vector3(2.08, 0.32, 0.16)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bed_rear"]
 size = Vector3(2.08, 0.32, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_truck_wheel"]
-material = SubResource("StandardMaterial3D_truck_wheel")
-size = Vector3(0.32, 0.72, 0.72)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_collection_zone"]
 size = Vector3(2, 0.9, 3.4)
@@ -402,21 +398,17 @@ mesh = SubResource("BoxMesh_bed_rear")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 2.72)
 shape = SubResource("BoxShape3D_bed_rear")
 
-[node name="WheelFL" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.36, -1.9)
-mesh = SubResource("BoxMesh_truck_wheel")
+[node name="WheelFL" parent="UtilityTruck" instance=ExtResource("8_tire_model")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.93, 0.36, -1.9)
 
-[node name="WheelFR" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.36, -1.9)
-mesh = SubResource("BoxMesh_truck_wheel")
+[node name="WheelFR" parent="UtilityTruck" instance=ExtResource("8_tire_model")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.93, 0.36, -1.9)
 
-[node name="WheelRL" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.36, 1.7)
-mesh = SubResource("BoxMesh_truck_wheel")
+[node name="WheelRL" parent="UtilityTruck" instance=ExtResource("8_tire_model")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.93, 0.36, 1.7)
 
-[node name="WheelRR" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.36, 1.7)
-mesh = SubResource("BoxMesh_truck_wheel")
+[node name="WheelRR" parent="UtilityTruck" instance=ExtResource("8_tire_model")]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.93, 0.36, 1.7)
 
 [node name="BedWorkLight" type="OmniLight3D" parent="UtilityTruck"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.9)
@@ -433,31 +425,73 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UtilityTruck/CollectionZone"]
 shape = SubResource("BoxShape3D_collection_zone")
 
+[node name="AccidentBarriers" type="Node3D" parent="."]
+
+[node name="BarrierNorthLeft" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -3.2, 0, -19.5)
+
+[node name="BarrierNorthCenter" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -20.2)
+
+[node name="BarrierNorthRight" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 3.6, 0, -19.5)
+
+[node name="BarrierBeacon" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, 0.848048, -3.7, 0, -2.0)
+
+[node name="BarrierEastShoulder" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 4.2, 0, -8.5)
+
+[node name="BarrierCrashSkewed" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, -4.4, 0, -12.5)
+
+[node name="BarrierSouthLeft" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -3.6, 0, 18.5)
+
+[node name="NorthSceneFillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.4, -12.0)
+light_color = Color(1, 0.68, 0.28, 1)
+light_energy = 1.4
+omni_range = 12.5
+omni_attenuation = 1.2
+
 [node name="DebrisContainer" type="Node3D" parent="."]
 
+[node name="Cone_01" parent="DebrisContainer" instance=ExtResource("5_cone")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -2.4, 0.28, 7.2)
+
+[node name="Cone_02" parent="DebrisContainer" instance=ExtResource("5_cone")]
+transform = Transform3D(0.866025, 0.492404, 0.0868241, 0, 0.173648, -0.984808, -0.5, 0.852869, 0.150384, -0.8, 0.22, 2.4)
+
+[node name="Cone_03" parent="DebrisContainer" instance=ExtResource("5_cone")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -3.2, 0.28, -4.6)
+
+[node name="Cone_04" parent="DebrisContainer" instance=ExtResource("5_cone")]
+transform = Transform3D(0.642788, -0.754407, -0.133022, 0, 0.173648, -0.984808, 0.766044, 0.633022, 0.111619, 1.4, 0.22, -10.8)
+
+[node name="Crate_01" parent="DebrisContainer" instance=ExtResource("6_crate")]
+transform = Transform3D(0.882948, 0, 0.469472, 0, 1, 0, -0.469472, 0, 0.882948, -1.6, 0.22, 4.6)
+
+[node name="Crate_02" parent="DebrisContainer" instance=ExtResource("6_crate")]
+transform = Transform3D(0.743145, 0, -0.669131, 0, 1, 0, 0.669131, 0, 0.743145, 1.3, 0.22, -1.6)
+
+[node name="Crate_03" parent="DebrisContainer" instance=ExtResource("6_crate")]
+transform = Transform3D(0.438371, 0, 0.898794, 0, 1, 0, -0.898794, 0, 0.438371, -1.4, 0.22, -6.2)
+
+[node name="Crate_04" parent="DebrisContainer" instance=ExtResource("6_crate")]
+transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 0.4, 0.22, -13.6)
+
 [node name="Tire_01" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.16, 4.5)
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -3.5, 0.16, 1.2)
 
 [node name="Tire_02" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.16, 1.8)
+transform = Transform3D(0.642788, 0, -0.766044, 0, 1, 0, 0.766044, 0, 0.642788, 0.5, 0.16, -3.8)
 
 [node name="Tire_03" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.16, -0.8)
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 2.4, 0.16, -7.2)
 
 [node name="Tire_04" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.16, -3.2)
-
-[node name="Tire_05" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.16, -5.0)
-
-[node name="Tire_06" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.16, -7.8)
-
-[node name="Tire_07" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.16, -10.5)
-
-[node name="Tire_08" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.16, -13.0)
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -2.3, 0.16, -15.2)
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 12.0)
@@ -485,7 +519,7 @@ theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 26
-text = "已清理: 0 / 8"
+text = "已清理: 0 / 12"
 
 [node name="CompleteLabel" type="Label" parent="GameHUD/HUDRoot"]
 visible = false
