@@ -1,0 +1,535 @@
+[gd_scene load_steps=41 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_manager.gd" id="1_gm"]
+[ext_resource type="Script" path="res://scripts/warning_light.gd" id="2_warn"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/debris_tire.tscn" id="4_tire"]
+
+[sub_resource type="Environment" id="Environment_night"]
+background_mode = 1
+background_color = Color(0.02, 0.03, 0.065, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.14, 0.19, 0.3, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 2
+fog_enabled = true
+fog_mode = 0
+fog_light_color = Color(0.025, 0.035, 0.075, 1)
+fog_light_energy = 1.0
+fog_density = 0.026
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_asphalt"]
+albedo_color = Color(0.13, 0.135, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_road"]
+material = SubResource("StandardMaterial3D_asphalt")
+size = Vector3(12, 0.2, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_road"]
+size = Vector3(12, 0.2, 50)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lane"]
+albedo_color = Color(0.88, 0.88, 0.84, 1)
+roughness = 0.75
+
+[sub_resource type="BoxMesh" id="BoxMesh_edge_line"]
+material = SubResource("StandardMaterial3D_lane")
+size = Vector3(0.16, 0.015, 49)
+
+[sub_resource type="BoxMesh" id="BoxMesh_center_dash"]
+material = SubResource("StandardMaterial3D_lane")
+size = Vector3(0.16, 0.015, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guardrail"]
+albedo_color = Color(0.55, 0.58, 0.62, 1)
+metallic = 0.5
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_beam"]
+material = SubResource("StandardMaterial3D_guardrail")
+size = Vector3(0.16, 0.32, 50)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_post"]
+material = SubResource("StandardMaterial3D_guardrail")
+size = Vector3(0.12, 0.85, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rail_wall"]
+size = Vector3(0.4, 1.5, 50)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_end_barrier"]
+albedo_color = Color(0.32, 0.34, 0.37, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_end_barrier"]
+material = SubResource("StandardMaterial3D_end_barrier")
+size = Vector3(12, 0.65, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_end_barrier"]
+size = Vector3(12.8, 1.5, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pole"]
+albedo_color = Color(0.24, 0.26, 0.29, 1)
+metallic = 0.4
+roughness = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
+material = SubResource("StandardMaterial3D_pole")
+top_radius = 0.055
+bottom_radius = 0.065
+height = 1.35
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_pole_base"]
+material = SubResource("StandardMaterial3D_pole")
+size = Vector3(0.45, 0.12, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_amber_bulb"]
+albedo_color = Color(1, 0.65, 0.08, 1)
+roughness = 0.25
+emission_enabled = true
+emission = Color(1, 0.58, 0.05, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_amber_bulb"]
+material = SubResource("StandardMaterial3D_amber_bulb")
+radius = 0.16
+height = 0.32
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truck_cab"]
+albedo_color = Color(0.86, 0.44, 0.08, 1)
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truck_bed"]
+albedo_color = Color(0.28, 0.31, 0.35, 1)
+metallic = 0.35
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truck_glass"]
+albedo_color = Color(0.08, 0.11, 0.16, 1)
+metallic = 0.2
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truck_wheel"]
+albedo_color = Color(0.08, 0.085, 0.09, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_truck_cab"]
+material = SubResource("StandardMaterial3D_truck_cab")
+size = Vector3(2.3, 1.75, 1.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_truck_cab"]
+size = Vector3(2.3, 1.75, 1.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_truck_glass"]
+material = SubResource("StandardMaterial3D_truck_glass")
+size = Vector3(2.05, 0.65, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bed_floor"]
+material = SubResource("StandardMaterial3D_truck_bed")
+size = Vector3(2.4, 0.24, 3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bed_floor"]
+size = Vector3(2.4, 0.24, 3.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bed_side"]
+material = SubResource("StandardMaterial3D_truck_bed")
+size = Vector3(0.16, 0.65, 3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bed_side"]
+size = Vector3(0.16, 0.65, 3.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bed_front"]
+material = SubResource("StandardMaterial3D_truck_bed")
+size = Vector3(2.08, 0.65, 0.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bed_front"]
+size = Vector3(2.08, 0.65, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bed_rear"]
+material = SubResource("StandardMaterial3D_truck_bed")
+size = Vector3(2.08, 0.32, 0.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bed_rear"]
+size = Vector3(2.08, 0.32, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_truck_wheel"]
+material = SubResource("StandardMaterial3D_truck_wheel")
+size = Vector3(0.32, 0.72, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_collection_zone"]
+size = Vector3(2, 0.9, 3.4)
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_night")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 15, 0)
+light_color = Color(0.58, 0.7, 0.92, 1)
+light_energy = 0.25
+shadow_enabled = true
+
+[node name="RoadEnvironment" type="Node3D" parent="."]
+
+[node name="RoadSurface" type="StaticBody3D" parent="RoadEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RoadEnvironment/RoadSurface"]
+mesh = SubResource("BoxMesh_road")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoadEnvironment/RoadSurface"]
+shape = SubResource("BoxShape3D_road")
+
+[node name="LaneMarkings" type="Node3D" parent="RoadEnvironment"]
+
+[node name="EdgeLineLeft" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 0.008, 0)
+mesh = SubResource("BoxMesh_edge_line")
+
+[node name="EdgeLineRight" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 0.008, 0)
+mesh = SubResource("BoxMesh_edge_line")
+
+[node name="Dash01" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -22.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash02" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -17.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash03" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -12.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash04" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -7.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash05" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -2.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash06" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 2.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash07" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 7.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash08" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 12.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash09" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 17.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Dash10" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 22.5)
+mesh = SubResource("BoxMesh_center_dash")
+
+[node name="Guardrails" type="StaticBody3D" parent="RoadEnvironment"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="LeftBeam" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0.72, 0)
+mesh = SubResource("BoxMesh_rail_beam")
+
+[node name="RightBeam" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0.72, 0)
+mesh = SubResource("BoxMesh_rail_beam")
+
+[node name="LeftPost1" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, -20)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="LeftPost2" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, -12)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="LeftPost3" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, -4)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="LeftPost4" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, 4)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="LeftPost5" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, 12)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="LeftPost6" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, 20)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="RightPost1" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, -20)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="RightPost2" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, -12)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="RightPost3" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, -4)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="RightPost4" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, 4)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="RightPost5" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, 12)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="RightPost6" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, 20)
+mesh = SubResource("BoxMesh_rail_post")
+
+[node name="LeftRailCollider" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.75, 0)
+shape = SubResource("BoxShape3D_rail_wall")
+
+[node name="RightRailCollider" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.75, 0)
+shape = SubResource("BoxShape3D_rail_wall")
+
+[node name="NorthBarrierMesh" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.325, -24.75)
+mesh = SubResource("BoxMesh_end_barrier")
+
+[node name="SouthBarrierMesh" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.325, 24.75)
+mesh = SubResource("BoxMesh_end_barrier")
+
+[node name="NorthBarrierCollider" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -25.0)
+shape = SubResource("BoxShape3D_end_barrier")
+
+[node name="SouthBarrierCollider" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 25.0)
+shape = SubResource("BoxShape3D_end_barrier")
+
+[node name="AmberWarningBeacon" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -3.5)
+
+[node name="PoleBase" type="MeshInstance3D" parent="AmberWarningBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("BoxMesh_pole_base")
+
+[node name="PoleMesh" type="MeshInstance3D" parent="AmberWarningBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.735, 0)
+mesh = SubResource("CylinderMesh_pole")
+
+[node name="BeaconBulb" type="MeshInstance3D" parent="AmberWarningBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0)
+mesh = SubResource("SphereMesh_amber_bulb")
+
+[node name="AmberOmniLight" type="OmniLight3D" parent="AmberWarningBeacon" node_paths=PackedStringArray("bulb_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
+light_color = Color(1, 0.62, 0.08, 1)
+light_energy = 4.0
+omni_range = 16.0
+omni_attenuation = 1.1
+script = ExtResource("2_warn")
+bulb_mesh = NodePath("../BeaconBulb")
+
+[node name="UtilityTruck" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 5.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CabMesh" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -2.0)
+mesh = SubResource("BoxMesh_truck_cab")
+
+[node name="CabCollider" type="CollisionShape3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -2.0)
+shape = SubResource("BoxShape3D_truck_cab")
+
+[node name="WindshieldMesh" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -2.95)
+mesh = SubResource("BoxMesh_truck_glass")
+
+[node name="BedFloorMesh" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0.9)
+mesh = SubResource("BoxMesh_bed_floor")
+
+[node name="BedFloorCollider" type="CollisionShape3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0.9)
+shape = SubResource("BoxShape3D_bed_floor")
+
+[node name="BedWallLeftMesh" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 1.125, 0.9)
+mesh = SubResource("BoxMesh_bed_side")
+
+[node name="BedWallLeftCollider" type="CollisionShape3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 1.125, 0.9)
+shape = SubResource("BoxShape3D_bed_side")
+
+[node name="BedWallRightMesh" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 1.125, 0.9)
+mesh = SubResource("BoxMesh_bed_side")
+
+[node name="BedWallRightCollider" type="CollisionShape3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 1.125, 0.9)
+shape = SubResource("BoxShape3D_bed_side")
+
+[node name="BedWallFrontMesh" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -0.92)
+mesh = SubResource("BoxMesh_bed_front")
+
+[node name="BedWallFrontCollider" type="CollisionShape3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -0.92)
+shape = SubResource("BoxShape3D_bed_front")
+
+[node name="BedWallRearMesh" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 2.72)
+mesh = SubResource("BoxMesh_bed_rear")
+
+[node name="BedWallRearCollider" type="CollisionShape3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 2.72)
+shape = SubResource("BoxShape3D_bed_rear")
+
+[node name="WheelFL" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.36, -1.9)
+mesh = SubResource("BoxMesh_truck_wheel")
+
+[node name="WheelFR" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.36, -1.9)
+mesh = SubResource("BoxMesh_truck_wheel")
+
+[node name="WheelRL" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.36, 1.7)
+mesh = SubResource("BoxMesh_truck_wheel")
+
+[node name="WheelRR" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.36, 1.7)
+mesh = SubResource("BoxMesh_truck_wheel")
+
+[node name="BedWorkLight" type="OmniLight3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.9)
+light_color = Color(0.75, 0.95, 0.82, 1)
+light_energy = 1.1
+omni_range = 6.5
+
+[node name="CollectionZone" type="Area3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.9)
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UtilityTruck/CollectionZone"]
+shape = SubResource("BoxShape3D_collection_zone")
+
+[node name="DebrisContainer" type="Node3D" parent="."]
+
+[node name="Tire_01" parent="DebrisContainer" instance=ExtResource("4_tire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.16, 4.5)
+
+[node name="Tire_02" parent="DebrisContainer" instance=ExtResource("4_tire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.16, 1.8)
+
+[node name="Tire_03" parent="DebrisContainer" instance=ExtResource("4_tire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.16, -0.8)
+
+[node name="Tire_04" parent="DebrisContainer" instance=ExtResource("4_tire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.16, -3.2)
+
+[node name="Tire_05" parent="DebrisContainer" instance=ExtResource("4_tire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.16, -5.0)
+
+[node name="Tire_06" parent="DebrisContainer" instance=ExtResource("4_tire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.16, -7.8)
+
+[node name="Tire_07" parent="DebrisContainer" instance=ExtResource("4_tire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.16, -10.5)
+
+[node name="Tire_08" parent="DebrisContainer" instance=ExtResource("4_tire")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.16, -13.0)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 12.0)
+
+[node name="GameHUD" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="HUDRoot" type="Control" parent="GameHUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ProgressLabel" type="Label" parent="GameHUD/HUDRoot"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 320.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 26
+text = "已清理: 0 / 8"
+
+[node name="CompleteLabel" type="Label" parent="GameHUD/HUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.35
+anchor_right = 0.5
+anchor_bottom = 0.35
+offset_left = -260.0
+offset_top = -40.0
+offset_right = 260.0
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.38, 1, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 44
+text = "路段已畅通！"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ControlsHintLabel" type="Label" parent="GameHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -42.0
+offset_right = 680.0
+offset_bottom = -14.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.94, 0.72)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 15
+text = "WASD 移动 | Shift 冲刺 | F 手电筒 | E/左键 拾取与丢出 | Esc 释放/锁定鼠标"
+
+[node name="GameManager" type="Node" parent="." node_paths=PackedStringArray("collection_zone", "debris_container", "progress_label", "complete_label")]
+script = ExtResource("1_gm")
+collection_zone = NodePath("../UtilityTruck/CollectionZone")
+debris_container = NodePath("../DebrisContainer")
+progress_label = NodePath("../GameHUD/HUDRoot/ProgressLabel")
+complete_label = NodePath("../GameHUD/HUDRoot/CompleteLabel")

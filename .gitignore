@@ -1,0 +1,17 @@
+# Godot 4 generated editor and import cache
+.godot/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux desktop metadata
+.directory
+.Trash-*/
