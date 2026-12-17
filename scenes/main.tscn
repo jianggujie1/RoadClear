@@ -8,23 +8,25 @@
 [ext_resource type="PackedScene" path="res://scenes/debris_crate.tscn" id="6_crate"]
 [ext_resource type="PackedScene" path="res://scenes/road_barrier.tscn" id="7_barrier"]
 [ext_resource type="PackedScene" path="res://assets/models/tire.glb" id="8_tire_model"]
+[ext_resource type="Script" path="res://scripts/sfx_controller.gd" id="9_sfx"]
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 1
-background_color = Color(0.02, 0.03, 0.065, 1)
+background_color = Color(0.018, 0.028, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.14, 0.19, 0.3, 1)
-ambient_light_energy = 0.5
+ambient_light_color = Color(0.13, 0.18, 0.29, 1)
+ambient_light_energy = 0.36
 tonemap_mode = 2
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.025, 0.035, 0.075, 1)
+fog_light_color = Color(0.03, 0.045, 0.09, 1)
 fog_light_energy = 1.0
-fog_density = 0.026
+fog_density = 0.028
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_asphalt"]
-albedo_color = Color(0.13, 0.135, 0.15, 1)
-roughness = 0.9
+albedo_color = Color(0.09, 0.095, 0.115, 1)
+metallic = 0.08
+roughness = 0.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_road"]
 material = SubResource("StandardMaterial3D_asphalt")
@@ -35,7 +37,7 @@ size = Vector3(12, 0.2, 50)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lane"]
 albedo_color = Color(0.88, 0.88, 0.84, 1)
-roughness = 0.75
+roughness = 0.42
 
 [sub_resource type="BoxMesh" id="BoxMesh_edge_line"]
 material = SubResource("StandardMaterial3D_lane")
@@ -48,7 +50,7 @@ size = Vector3(0.16, 0.015, 2.6)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guardrail"]
 albedo_color = Color(0.55, 0.58, 0.62, 1)
 metallic = 0.5
-roughness = 0.45
+roughness = 0.34
 
 [sub_resource type="BoxMesh" id="BoxMesh_rail_beam"]
 material = SubResource("StandardMaterial3D_guardrail")
@@ -166,8 +168,8 @@ environment = SubResource("Environment_night")
 
 [node name="MoonLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 15, 0)
-light_color = Color(0.58, 0.7, 0.92, 1)
-light_energy = 0.25
+light_color = Color(0.54, 0.68, 0.94, 1)
+light_energy = 0.32
 shadow_enabled = true
 
 [node name="RoadEnvironment" type="Node3D" parent="."]
@@ -335,9 +337,9 @@ mesh = SubResource("SphereMesh_amber_bulb")
 [node name="AmberOmniLight" type="OmniLight3D" parent="AmberWarningBeacon" node_paths=PackedStringArray("bulb_mesh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
 light_color = Color(1, 0.62, 0.08, 1)
-light_energy = 4.0
-omni_range = 16.0
-omni_attenuation = 1.1
+light_energy = 4.5
+omni_range = 20.0
+omni_attenuation = 1.05
 script = ExtResource("2_warn")
 bulb_mesh = NodePath("../BeaconBulb")
 
@@ -413,8 +415,8 @@ transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.93, 0.36, 1.7)
 [node name="BedWorkLight" type="OmniLight3D" parent="UtilityTruck"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.9)
 light_color = Color(0.75, 0.95, 0.82, 1)
-light_energy = 1.1
-omni_range = 6.5
+light_energy = 1.45
+omni_range = 7.5
 
 [node name="CollectionZone" type="Area3D" parent="UtilityTruck"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.9)
@@ -451,9 +453,9 @@ transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, 
 [node name="NorthSceneFillLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.4, -12.0)
 light_color = Color(1, 0.68, 0.28, 1)
-light_energy = 1.4
-omni_range = 12.5
-omni_attenuation = 1.2
+light_energy = 1.6
+omni_range = 13.5
+omni_attenuation = 1.15
 
 [node name="DebrisContainer" type="Node3D" parent="."]
 
@@ -529,17 +531,17 @@ anchor_left = 0.5
 anchor_top = 0.35
 anchor_right = 0.5
 anchor_bottom = 0.35
-offset_left = -260.0
-offset_top = -40.0
-offset_right = 260.0
-offset_bottom = 40.0
+offset_left = -320.0
+offset_top = -55.0
+offset_right = 320.0
+offset_bottom = 55.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.38, 1, 0.56, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
 theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 38
 text = "路段已畅通！"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -567,3 +569,6 @@ collection_zone = NodePath("../UtilityTruck/CollectionZone")
 debris_container = NodePath("../DebrisContainer")
 progress_label = NodePath("../GameHUD/HUDRoot/ProgressLabel")
 complete_label = NodePath("../GameHUD/HUDRoot/CompleteLabel")
+
+[node name="SfxController" type="Node" parent="."]
+script = ExtResource("9_sfx")

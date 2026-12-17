@@ -1,10 +1,19 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.38
 height = 1.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rain"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.68, 0.78, 0.94, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rain"]
+material = SubResource("StandardMaterial3D_rain")
+size = Vector3(0.012, 0.42, 0.012)
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -26,19 +35,36 @@ far = 120.0
 
 [node name="Flashlight" type="SpotLight3D" parent="Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, -0.15, -0.1)
-light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 3.5
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 4.5
 shadow_enabled = true
-spot_range = 28.0
-spot_angle = 32.0
-spot_angle_attenuation = 0.8
+spot_range = 34.0
+spot_attenuation = 0.85
+spot_angle = 36.0
+spot_angle_attenuation = 0.65
 
 [node name="InteractRay" type="RayCast3D" parent="Head"]
 target_position = Vector3(0, 0, -3.5)
 collision_mask = 5
 
 [node name="HoldPoint" type="Marker3D" parent="Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -1.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -1.25)
+
+[node name="RainParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -3.5)
+cast_shadow = 0
+amount = 72
+lifetime = 0.72
+preprocess = 0.5
+local_coords = false
+mesh = SubResource("BoxMesh_rain")
+emission_shape = 3
+emission_box_extents = Vector3(7, 0.5, 7)
+direction = Vector3(0.08, -1, 0.04)
+spread = 4.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 11.0
+initial_velocity_max = 14.0
 
 [node name="PlayerHUD" type="CanvasLayer" parent="."]
 layer = 1
@@ -52,7 +78,23 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="CrosshairH" type="ColorRect" parent="PlayerHUD/HUDRoot"]
+[node name="Crosshair" type="Control" parent="PlayerHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(8, 8)
+mouse_filter = 2
+
+[node name="CrosshairH" type="ColorRect" parent="PlayerHUD/HUDRoot/Crosshair"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -66,9 +108,9 @@ offset_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 0.85)
+color = Color(1, 1, 1, 0.9)
 
-[node name="CrosshairV" type="ColorRect" parent="PlayerHUD/HUDRoot"]
+[node name="CrosshairV" type="ColorRect" parent="PlayerHUD/HUDRoot/Crosshair"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -82,7 +124,7 @@ offset_bottom = 7.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 0.85)
+color = Color(1, 1, 1, 0.9)
 
 [node name="PromptLabel" type="Label" parent="PlayerHUD/HUDRoot"]
 visible = false

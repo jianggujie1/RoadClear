@@ -3,25 +3,93 @@ extends CharacterBody3D
 @export var walk_speed: float = 4.5
 @export var sprint_speed: float = 7.5
 @export var mouse_sensitivity: float = 0.0022
-@export var throw_speed: float = 7.5
-@export var hold_follow_speed: float = 20.0
+@export var throw_speed: float = 8.0
+@export var throw_upward_bias: float = 0.22
+@export var hold_follow_speed: float = 16.0
+@export_range(0.0, 1.0) var shake_strength: float = 0.8
+@export_range(0.1, 10.0) var shake_decay: float = 2.4
+@export var max_shake_offset: Vector3 = Vector3(0.035, 0.035, 0.015)
+@export var max_shake_angle: float = 0.018
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var flashlight: SpotLight3D = $Head/Flashlight
 @onready var interact_ray: RayCast3D = $Head/InteractRay
 @onready var hold_point: Marker3D = $Head/HoldPoint
+@onready var crosshair: Control = $PlayerHUD/HUDRoot/Crosshair
 @onready var prompt_label: Label = $PlayerHUD/HUDRoot/PromptLabel
 
 var _gravity: float = 9.8
 var _held_item: DebrisItem = null
 var _looked_item: DebrisItem = null
+var _trauma: float = 0.0
+var _shake_t: float = 0.0
+var _shake_last_usec: int = 0
+var _camera_rest_pos: Vector3 = Vector3.ZERO
+var _camera_rest_rot: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
+	add_to_group("player")
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
+	_camera_rest_pos = camera.position
+	_camera_rest_rot = camera.rotation
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	prompt_label.visible = false
+
+
+func add_trauma(amount: float) -> void:
+	if _trauma <= 0.0:
+		_shake_last_usec = Time.get_ticks_usec()
+	_trauma = minf(_trauma + maxf(0.0, amount), 1.0)
+
+
+func _process(delta: float) -> void:
+	_update_crosshair(delta)
+	_update_camera_shake()
+
+
+func _update_crosshair(delta: float) -> void:
+	var target_scale := Vector2.ONE
+	var target_color := Color(1.0, 1.0, 1.0, 0.85)
+	if _held_item != null and is_instance_valid(_held_item):
+		target_scale = Vector2(0.78, 0.78)
+		target_color = Color(0.75, 0.92, 1.0, 0.8)
+	elif _looked_item != null and is_instance_valid(_looked_item):
+		target_scale = Vector2(1.38, 1.38)
+		target_color = Color(1.0, 0.84, 0.3, 1.0)
+
+	var blend := 1.0 - exp(-16.0 * delta)
+	crosshair.scale = crosshair.scale.lerp(target_scale, blend)
+	crosshair.modulate = crosshair.modulate.lerp(target_color, blend)
+
+
+func _update_camera_shake() -> void:
+	if _trauma <= 0.0:
+		if camera.position != _camera_rest_pos or camera.rotation != _camera_rest_rot:
+			camera.position = _camera_rest_pos
+			camera.rotation = _camera_rest_rot
+		return
+	var now_usec := Time.get_ticks_usec()
+	var dt := clampf((now_usec - _shake_last_usec) / 1_000_000.0, 0.0, 0.1)
+	_shake_last_usec = now_usec
+	_trauma = maxf(_trauma - shake_decay * dt, 0.0)
+	if _trauma <= 0.0:
+		camera.position = _camera_rest_pos
+		camera.rotation = _camera_rest_rot
+		return
+	var shake := _trauma * _trauma * shake_strength
+	_shake_t += dt * 34.0
+	camera.position = _camera_rest_pos + Vector3(
+		sin(_shake_t * 1.7) * max_shake_offset.x,
+		sin(_shake_t * 2.3) * max_shake_offset.y,
+		sin(_shake_t * 1.3) * max_shake_offset.z
+	) * shake
+	camera.rotation = _camera_rest_rot + Vector3(
+		sin(_shake_t * 1.9) * max_shake_angle,
+		sin(_shake_t * 1.5) * max_shake_angle * 0.7,
+		sin(_shake_t * 1.1) * max_shake_angle
+	) * shake
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -85,8 +153,9 @@ func _physics_process(delta: float) -> void:
 		if not is_instance_valid(_held_item) or _held_item.is_collected:
 			_held_item = null
 		else:
-			var blend: float = clampf(hold_follow_speed * delta, 0.0, 1.0)
-			_held_item.global_position = _held_item.global_position.lerp(hold_point.global_position, blend)
+			var target_pos: Vector3 = _get_safe_hold_position()
+			var blend: float = 1.0 - exp(-hold_follow_speed * delta)
+			_held_item.global_position = _held_item.global_position.lerp(target_pos, blend)
 			_held_item.global_basis = _held_item.global_basis.orthonormalized().slerp(
 				hold_point.global_basis.orthonormalized(),
 				blend
@@ -96,6 +165,26 @@ func _physics_process(delta: float) -> void:
 		_looked_item = _detect_debris()
 
 	_update_prompt()
+
+
+func _get_safe_hold_position() -> Vector3:
+	var origin: Vector3 = head.global_position
+	var desired: Vector3 = hold_point.global_position
+	var to_hold: Vector3 = desired - origin
+	var dist: float = to_hold.length()
+	if dist <= 0.001:
+		return desired
+
+	var query := PhysicsRayQueryParameters3D.create(origin, desired, 1)
+	query.exclude = [get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return desired
+
+	var hit_pos: Vector3 = hit["position"]
+	var dir: Vector3 = to_hold / dist
+	var clamped_dist: float = maxf(origin.distance_to(hit_pos) - 0.28, 0.55)
+	return origin + dir * minf(dist, clamped_dist)
 
 
 func _detect_debris() -> DebrisItem:
@@ -116,6 +205,7 @@ func _try_pickup() -> void:
 	_held_item = item
 	_held_item.pickup()
 	_looked_item = null
+	get_tree().call_group("sfx", "play_pickup")
 	_update_prompt()
 
 
@@ -125,7 +215,8 @@ func _throw_held_item() -> void:
 		_update_prompt()
 		return
 
-	var throw_dir: Vector3 = (-camera.global_transform.basis.z + Vector3(0.0, 0.2, 0.0)).normalized()
+	var item_mass: float = _held_item.mass
+	var throw_dir: Vector3 = (-camera.global_transform.basis.z + Vector3(0.0, throw_upward_bias, 0.0)).normalized()
 	var throw_vel: Vector3 = velocity * 0.35 + throw_dir * throw_speed
 	var spin: Vector3 = Vector3(
 		randf_range(-2.5, 2.5),
@@ -134,6 +225,8 @@ func _throw_held_item() -> void:
 	)
 	_held_item.release(throw_vel, spin)
 	_held_item = null
+	add_trauma(clampf(0.12 + item_mass * 0.012, 0.12, 0.24))
+	get_tree().call_group("sfx", "play_throw")
 	_update_prompt()
 
 
