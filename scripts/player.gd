@@ -3,6 +3,9 @@ extends CharacterBody3D
 @export var walk_speed: float = 4.5
 @export var sprint_speed: float = 7.5
 @export var mouse_sensitivity: float = 0.0022
+@export var touch_look_sensitivity: float = 0.004
+@export var joystick_max_radius: float = 54.0
+@export var force_touch_controls: bool = false
 @export var throw_speed: float = 8.0
 @export var throw_upward_bias: float = 0.22
 @export var hold_follow_speed: float = 16.0
@@ -18,6 +21,11 @@ extends CharacterBody3D
 @onready var hold_point: Marker3D = $Head/HoldPoint
 @onready var crosshair: Control = $PlayerHUD/HUDRoot/Crosshair
 @onready var prompt_label: Label = $PlayerHUD/HUDRoot/PromptLabel
+@onready var touch_hud: CanvasLayer = $TouchHUD
+@onready var joystick_base: Panel = $TouchHUD/TouchRoot/JoystickBase
+@onready var joystick_knob: Panel = $TouchHUD/TouchRoot/JoystickBase/JoystickKnob
+@onready var interact_button: Button = $TouchHUD/TouchRoot/InteractButton
+@onready var flashlight_button: Button = $TouchHUD/TouchRoot/FlashlightButton
 
 var _gravity: float = 9.8
 var _held_item: DebrisItem = null
@@ -27,6 +35,11 @@ var _shake_t: float = 0.0
 var _shake_last_usec: int = 0
 var _camera_rest_pos: Vector3 = Vector3.ZERO
 var _camera_rest_rot: Vector3 = Vector3.ZERO
+var _touch_enabled: bool = false
+var _joystick_touch_idx: int = -1
+var _look_touch_idx: int = -1
+var _touch_move_vec: Vector2 = Vector2.ZERO
+var _joystick_knob_rest_pos: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -34,8 +47,15 @@ func _ready() -> void:
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 	_camera_rest_pos = camera.position
 	_camera_rest_rot = camera.rotation
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_joystick_knob_rest_pos = joystick_knob.position
+
+	_touch_enabled = force_touch_controls or OS.has_feature("mobile")
+	touch_hud.visible = _touch_enabled
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _touch_enabled else Input.MOUSE_MODE_CAPTURED
 	prompt_label.visible = false
+
+	interact_button.pressed.connect(_on_interact_action)
+	flashlight_button.pressed.connect(_toggle_flashlight)
 
 
 func add_trauma(amount: float) -> void:
@@ -93,14 +113,17 @@ func _update_camera_shake() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _touch_enabled:
+		if event is InputEventScreenTouch:
+			_handle_screen_touch(event as InputEventScreenTouch)
+			return
+		if event is InputEventScreenDrag:
+			_handle_screen_drag(event as InputEventScreenDrag)
+			return
+
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
-		rotate_y(-motion.relative.x * mouse_sensitivity)
-		head.rotation.x = clampf(
-			head.rotation.x - motion.relative.y * mouse_sensitivity,
-			deg_to_rad(-80.0),
-			deg_to_rad(80.0)
-		)
+		_apply_look_delta(motion.relative, mouse_sensitivity)
 		return
 
 	if event is InputEventKey:
@@ -108,21 +131,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key_event.pressed and not key_event.echo:
 			match key_event.physical_keycode:
 				KEY_ESCAPE:
-					if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-						Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-					else:
-						Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-				KEY_F:
-					flashlight.visible = not flashlight.visible
-				KEY_E:
-					if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-						if _held_item != null:
-							_throw_held_item()
+					if not _touch_enabled:
+						if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+							Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 						else:
-							_try_pickup()
+							Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+				KEY_F:
+					_toggle_flashlight()
+				KEY_E:
+					if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _touch_enabled:
+						_on_interact_action()
 		return
 
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and not _touch_enabled:
 		var mouse_btn := event as InputEventMouseButton
 		if mouse_btn.pressed and mouse_btn.button_index == MOUSE_BUTTON_LEFT:
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -131,16 +152,77 @@ func _unhandled_input(event: InputEvent) -> void:
 				_throw_held_item()
 
 
+func _apply_look_delta(relative: Vector2, sensitivity: float) -> void:
+	rotate_y(-relative.x * sensitivity)
+	head.rotation.x = clampf(
+		head.rotation.x - relative.y * sensitivity,
+		deg_to_rad(-80.0),
+		deg_to_rad(80.0)
+	)
+
+
+func _toggle_flashlight() -> void:
+	flashlight.visible = not flashlight.visible
+
+
+func _on_interact_action() -> void:
+	if _held_item != null:
+		_throw_held_item()
+	else:
+		_try_pickup()
+
+
+func _handle_screen_touch(touch: InputEventScreenTouch) -> void:
+	if touch.pressed:
+		if interact_button.get_global_rect().has_point(touch.position) or flashlight_button.get_global_rect().has_point(touch.position):
+			return
+		if _joystick_touch_idx == -1 and joystick_base.get_global_rect().grow(36.0).has_point(touch.position):
+			_joystick_touch_idx = touch.index
+			_update_joystick(touch.position)
+		elif _look_touch_idx == -1 and touch.position.x >= get_viewport().get_visible_rect().size.x * 0.45:
+			_look_touch_idx = touch.index
+	else:
+		if touch.index == _joystick_touch_idx:
+			_joystick_touch_idx = -1
+			_touch_move_vec = Vector2.ZERO
+			joystick_knob.position = _joystick_knob_rest_pos
+		elif touch.index == _look_touch_idx:
+			_look_touch_idx = -1
+
+
+func _handle_screen_drag(drag: InputEventScreenDrag) -> void:
+	if drag.index == _joystick_touch_idx:
+		_update_joystick(drag.position)
+	elif drag.index == _look_touch_idx:
+		_apply_look_delta(drag.relative, touch_look_sensitivity)
+
+
+func _update_joystick(touch_pos: Vector2) -> void:
+	var base_center: Vector2 = joystick_base.get_global_rect().get_center()
+	var offset: Vector2 = touch_pos - base_center
+	if offset.length() > joystick_max_radius:
+		offset = offset.normalized() * joystick_max_radius
+	joystick_knob.position = _joystick_knob_rest_pos + offset
+	_touch_move_vec = offset / joystick_max_radius
+
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 
-	var input_x: float = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
-	var input_z: float = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
-	var move_dir: Vector3 = (transform.basis * Vector3(input_x, 0.0, input_z)).normalized()
+	var input_vec := Vector2.ZERO
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		input_vec.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
+		input_vec.y = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
+	if _touch_enabled and _touch_move_vec.length_squared() > 0.01:
+		input_vec = _touch_move_vec
+
+	var move_dir: Vector3 = (transform.basis * Vector3(input_vec.x, 0.0, input_vec.y))
+	if move_dir.length() > 1.0:
+		move_dir = move_dir.normalized()
 	var target_speed: float = sprint_speed if Input.is_physical_key_pressed(KEY_SHIFT) else walk_speed
 
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and move_dir != Vector3.ZERO:
+	if move_dir != Vector3.ZERO:
 		velocity.x = move_dir.x * target_speed
 		velocity.z = move_dir.z * target_speed
 	else:
@@ -234,8 +316,11 @@ func _update_prompt() -> void:
 	if _held_item != null and is_instance_valid(_held_item):
 		prompt_label.text = "[E / 左键] 丢出 %s" % _held_item.display_name
 		prompt_label.visible = true
+		interact_button.text = "丢出"
 	elif _looked_item != null and is_instance_valid(_looked_item):
 		prompt_label.text = "[E] 拾取 %s" % _looked_item.display_name
 		prompt_label.visible = true
+		interact_button.text = "拾取"
 	else:
 		prompt_label.visible = false
+		interact_button.text = "拾取 / 丢出"
