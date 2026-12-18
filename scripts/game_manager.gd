@@ -2,17 +2,25 @@ extends Node
 
 @export var collection_zone: Area3D
 @export var debris_container: Node3D
+@export var spill_container: Node3D
 @export var progress_label: Label
 @export var complete_label: Label
 
 var cleaned_count: int = 0
 var total_count: int = 0
+var cleaned_debris_count: int = 0
+var total_debris_count: int = 0
+var cleaned_spill_count: int = 0
+var total_spill_count: int = 0
 var _progress_tween: Tween
 var _complete_tween: Tween
+var _completed: bool = false
 
 
 func _ready() -> void:
-	total_count = _count_initial_debris()
+	total_debris_count = _count_initial_debris()
+	total_spill_count = _setup_initial_spills()
+	total_count = total_debris_count + total_spill_count
 	if complete_label != null:
 		complete_label.visible = false
 	_update_ui()
@@ -22,15 +30,27 @@ func _ready() -> void:
 	else:
 		push_warning("GameManager: collection_zone is not assigned.")
 
-	print("[RoadClear] 事故现场初始化完成，待清理散落物: %d" % total_count)
+	print("[RoadClear] 事故现场初始化完成，待清理散落物: %d，地面污渍: %d" % [total_debris_count, total_spill_count])
 
 
 func _count_initial_debris() -> int:
 	if debris_container == null:
-		return 8
+		return 0
 	var count: int = 0
 	for child in debris_container.get_children():
 		if child is DebrisItem:
+			count += 1
+	return count
+
+
+func _setup_initial_spills() -> int:
+	if spill_container == null:
+		return 0
+	var count: int = 0
+	for child in spill_container.get_children():
+		if child is SpillPatch:
+			var patch := child as SpillPatch
+			patch.cleaned.connect(_on_spill_cleaned)
 			count += 1
 	return count
 
@@ -43,15 +63,28 @@ func _on_collection_zone_body_entered(body: Node3D) -> void:
 		return
 
 	item.is_collected = true
+	cleaned_debris_count += 1
 	cleaned_count += 1
 	print("[RoadClear] 已回收 %s (%d / %d)" % [item.display_name, cleaned_count, total_count])
 	item.queue_free()
+	_on_progress_changed(0.16)
+
+
+func _on_spill_cleaned(patch: SpillPatch) -> void:
+	cleaned_spill_count += 1
+	cleaned_count += 1
+	print("[RoadClear] 已清理 %s (%d / %d)" % [patch.display_name, cleaned_count, total_count])
+	_on_progress_changed(0.08)
+
+
+func _on_progress_changed(trauma_amount: float) -> void:
 	_update_ui()
 	_pop_progress_ui()
 	get_tree().call_group("sfx", "play_collect")
-	get_tree().call_group("player", "add_trauma", 0.16)
+	get_tree().call_group("player", "add_trauma", trauma_amount)
 
-	if cleaned_count >= total_count:
+	if not _completed and total_count > 0 and cleaned_count >= total_count:
+		_completed = true
 		_show_complete_ui()
 		get_tree().call_group("sfx", "play_complete")
 		print("[RoadClear] 路段已畅通！")
@@ -61,6 +94,15 @@ func _update_ui() -> void:
 	if progress_label != null:
 		if total_count > 0 and cleaned_count >= total_count:
 			progress_label.text = "已清理: %d / %d (全部完成)" % [cleaned_count, total_count]
+		elif total_spill_count > 0:
+			progress_label.text = "已清理: %d / %d (大件 %d/%d · 污渍 %d/%d)" % [
+				cleaned_count,
+				total_count,
+				cleaned_debris_count,
+				total_debris_count,
+				cleaned_spill_count,
+				total_spill_count,
+			]
 		else:
 			progress_label.text = "已清理: %d / %d" % [cleaned_count, total_count]
 
@@ -88,7 +130,7 @@ func _show_complete_ui() -> void:
 	if _complete_tween and _complete_tween.is_valid():
 		_complete_tween.kill()
 
-	complete_label.text = "路段已畅通！\n全部 %d 件散落物已清运完毕" % total_count
+	complete_label.text = "路段已畅通！\n全部 %d 处散落物与污渍已清理完毕" % total_count
 	complete_label.visible = true
 	complete_label.pivot_offset = complete_label.size * 0.5
 	complete_label.scale = Vector2(0.75, 0.75)

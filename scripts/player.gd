@@ -1,5 +1,10 @@
 extends CharacterBody3D
 
+enum ToolMode {
+	CARRY,
+	BROOM,
+}
+
 @export var walk_speed: float = 4.5
 @export var sprint_speed: float = 7.5
 @export var mouse_sensitivity: float = 0.0022
@@ -16,20 +21,30 @@ extends CharacterBody3D
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var broom_model: Node3D = $Head/Camera3D/BroomModel
 @onready var flashlight: SpotLight3D = $Head/Flashlight
 @onready var interact_ray: RayCast3D = $Head/InteractRay
 @onready var hold_point: Marker3D = $Head/HoldPoint
 @onready var crosshair: Control = $PlayerHUD/HUDRoot/Crosshair
 @onready var prompt_label: Label = $PlayerHUD/HUDRoot/PromptLabel
+@onready var tool_label: Label = $PlayerHUD/HUDRoot/ToolLabel
 @onready var touch_hud: CanvasLayer = $TouchHUD
 @onready var joystick_base: Panel = $TouchHUD/TouchRoot/JoystickBase
 @onready var joystick_knob: Panel = $TouchHUD/TouchRoot/JoystickBase/JoystickKnob
 @onready var interact_button: Button = $TouchHUD/TouchRoot/InteractButton
 @onready var flashlight_button: Button = $TouchHUD/TouchRoot/FlashlightButton
+@onready var tool_switch_button: Button = $TouchHUD/TouchRoot/ToolSwitchButton
 
 var _gravity: float = 9.8
+var _current_tool: ToolMode = ToolMode.CARRY
 var _held_item: DebrisItem = null
 var _looked_item: DebrisItem = null
+var _looked_spill: SpillPatch = null
+var _is_sweeping: bool = false
+var _sweep_anim_t: float = 0.0
+var _sweep_sfx_cooldown: float = 0.0
+var _broom_rest_pos: Vector3 = Vector3.ZERO
+var _broom_rest_rot: Vector3 = Vector3.ZERO
 var _trauma: float = 0.0
 var _shake_t: float = 0.0
 var _shake_last_usec: int = 0
@@ -47,6 +62,8 @@ func _ready() -> void:
 	_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 	_camera_rest_pos = camera.position
 	_camera_rest_rot = camera.rotation
+	_broom_rest_pos = broom_model.position
+	_broom_rest_rot = broom_model.rotation
 	_joystick_knob_rest_pos = joystick_knob.position
 
 	_touch_enabled = force_touch_controls or OS.has_feature("mobile")
@@ -56,6 +73,8 @@ func _ready() -> void:
 
 	interact_button.pressed.connect(_on_interact_action)
 	flashlight_button.pressed.connect(_toggle_flashlight)
+	tool_switch_button.pressed.connect(_toggle_tool)
+	_set_tool(ToolMode.CARRY)
 
 
 func add_trauma(amount: float) -> void:
@@ -67,21 +86,43 @@ func add_trauma(amount: float) -> void:
 func _process(delta: float) -> void:
 	_update_crosshair(delta)
 	_update_camera_shake()
+	_update_broom_anim(delta)
 
 
 func _update_crosshair(delta: float) -> void:
 	var target_scale := Vector2.ONE
 	var target_color := Color(1.0, 1.0, 1.0, 0.85)
-	if _held_item != null and is_instance_valid(_held_item):
-		target_scale = Vector2(0.78, 0.78)
-		target_color = Color(0.75, 0.92, 1.0, 0.8)
-	elif _looked_item != null and is_instance_valid(_looked_item):
-		target_scale = Vector2(1.38, 1.38)
-		target_color = Color(1.0, 0.84, 0.3, 1.0)
+	if _current_tool == ToolMode.CARRY:
+		if _held_item != null and is_instance_valid(_held_item):
+			target_scale = Vector2(0.78, 0.78)
+			target_color = Color(0.75, 0.92, 1.0, 0.8)
+		elif _looked_item != null and is_instance_valid(_looked_item):
+			target_scale = Vector2(1.38, 1.38)
+			target_color = Color(1.0, 0.84, 0.3, 1.0)
+	elif _looked_spill != null and is_instance_valid(_looked_spill):
+		target_scale = Vector2(1.32, 1.32)
+		target_color = Color(0.42, 0.95, 0.78, 1.0)
 
 	var blend := 1.0 - exp(-16.0 * delta)
 	crosshair.scale = crosshair.scale.lerp(target_scale, blend)
 	crosshair.modulate = crosshair.modulate.lerp(target_color, blend)
+
+
+func _update_broom_anim(delta: float) -> void:
+	if broom_model == null or not broom_model.visible:
+		return
+	if _is_sweeping:
+		_sweep_anim_t += delta * 14.0
+		var swing := sin(_sweep_anim_t)
+		var target_pos := _broom_rest_pos + Vector3(swing * 0.09, -0.03 + absf(swing) * 0.02, -0.05)
+		var target_rot := _broom_rest_rot + Vector3(-0.14, swing * 0.22, swing * 0.14)
+		var blend := 1.0 - exp(-18.0 * delta)
+		broom_model.position = broom_model.position.lerp(target_pos, blend)
+		broom_model.rotation = broom_model.rotation.lerp(target_rot, blend)
+	else:
+		var blend := 1.0 - exp(-12.0 * delta)
+		broom_model.position = broom_model.position.lerp(_broom_rest_pos, blend)
+		broom_model.rotation = broom_model.rotation.lerp(_broom_rest_rot, blend)
 
 
 func _update_camera_shake() -> void:
@@ -136,10 +177,14 @@ func _unhandled_input(event: InputEvent) -> void:
 							Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 						else:
 							Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+				KEY_1:
+					_set_tool(ToolMode.CARRY)
+				KEY_2:
+					_set_tool(ToolMode.BROOM)
 				KEY_F:
 					_toggle_flashlight()
 				KEY_E:
-					if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _touch_enabled:
+					if _current_tool == ToolMode.CARRY and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _touch_enabled):
 						_on_interact_action()
 		return
 
@@ -148,7 +193,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mouse_btn.pressed and mouse_btn.button_index == MOUSE_BUTTON_LEFT:
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			elif _held_item != null:
+			elif _current_tool == ToolMode.CARRY and _held_item != null:
 				_throw_held_item()
 
 
@@ -165,7 +210,43 @@ func _toggle_flashlight() -> void:
 	flashlight.visible = not flashlight.visible
 
 
+func _toggle_tool() -> void:
+	if _current_tool == ToolMode.CARRY:
+		_set_tool(ToolMode.BROOM)
+	else:
+		_set_tool(ToolMode.CARRY)
+
+
+func _set_tool(mode: ToolMode) -> void:
+	if _current_tool == mode and broom_model.visible == (mode == ToolMode.BROOM):
+		_update_tool_ui()
+		return
+	_current_tool = mode
+	if mode == ToolMode.BROOM and _held_item != null:
+		if is_instance_valid(_held_item) and not _held_item.is_collected:
+			_held_item.release(Vector3.ZERO, Vector3.ZERO)
+		_held_item = null
+	_looked_item = null
+	_looked_spill = null
+	_is_sweeping = false
+	broom_model.visible = (mode == ToolMode.BROOM)
+	_update_tool_ui()
+	_update_prompt()
+
+
+func _update_tool_ui() -> void:
+	if tool_label != null:
+		if _current_tool == ToolMode.CARRY:
+			tool_label.text = "▶ [1] 搬运   [2] 清扫"
+		else:
+			tool_label.text = "[1] 搬运   ▶ [2] 清扫"
+	if tool_switch_button != null:
+		tool_switch_button.text = "切换: 清扫" if _current_tool == ToolMode.CARRY else "切换: 搬运"
+
+
 func _on_interact_action() -> void:
+	if _current_tool != ToolMode.CARRY:
+		return
 	if _held_item != null:
 		_throw_held_item()
 	else:
@@ -174,7 +255,11 @@ func _on_interact_action() -> void:
 
 func _handle_screen_touch(touch: InputEventScreenTouch) -> void:
 	if touch.pressed:
-		if interact_button.get_global_rect().has_point(touch.position) or flashlight_button.get_global_rect().has_point(touch.position):
+		if (
+			interact_button.get_global_rect().has_point(touch.position)
+			or flashlight_button.get_global_rect().has_point(touch.position)
+			or tool_switch_button.get_global_rect().has_point(touch.position)
+		):
 			return
 		if _joystick_touch_idx == -1 and joystick_base.get_global_rect().grow(36.0).has_point(touch.position):
 			_joystick_touch_idx = touch.index
@@ -231,20 +316,29 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	if _held_item != null:
-		if not is_instance_valid(_held_item) or _held_item.is_collected:
-			_held_item = null
+	_sweep_sfx_cooldown = maxf(_sweep_sfx_cooldown - delta, 0.0)
+	_is_sweeping = false
+
+	if _current_tool == ToolMode.CARRY:
+		_looked_spill = null
+		if _held_item != null:
+			if not is_instance_valid(_held_item) or _held_item.is_collected:
+				_held_item = null
+			else:
+				var target_pos: Vector3 = _get_safe_hold_position()
+				var blend: float = 1.0 - exp(-hold_follow_speed * delta)
+				_held_item.global_position = _held_item.global_position.lerp(target_pos, blend)
+				_held_item.global_basis = _held_item.global_basis.orthonormalized().slerp(
+					hold_point.global_basis.orthonormalized(),
+					blend
+				)
+			_looked_item = null
 		else:
-			var target_pos: Vector3 = _get_safe_hold_position()
-			var blend: float = 1.0 - exp(-hold_follow_speed * delta)
-			_held_item.global_position = _held_item.global_position.lerp(target_pos, blend)
-			_held_item.global_basis = _held_item.global_basis.orthonormalized().slerp(
-				hold_point.global_basis.orthonormalized(),
-				blend
-			)
-		_looked_item = null
+			_looked_item = _detect_debris()
 	else:
-		_looked_item = _detect_debris()
+		_looked_item = null
+		_looked_spill = _detect_spill()
+		_process_sweeping(delta)
 
 	_update_prompt()
 
@@ -280,6 +374,38 @@ func _detect_debris() -> DebrisItem:
 	return null
 
 
+func _detect_spill() -> SpillPatch:
+	if not interact_ray.is_colliding():
+		return null
+	var collider: Object = interact_ray.get_collider()
+	if collider is SpillPatch:
+		var spill := collider as SpillPatch
+		if not spill.is_cleaned:
+			return spill
+	return null
+
+
+func _process_sweeping(delta: float) -> void:
+	if _looked_spill == null or not is_instance_valid(_looked_spill):
+		return
+	var holding_sweep := false
+	if _touch_enabled:
+		holding_sweep = interact_button.button_pressed
+	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		holding_sweep = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_physical_key_pressed(KEY_E)
+
+	if not holding_sweep:
+		return
+
+	_is_sweeping = true
+	if _sweep_sfx_cooldown <= 0.0:
+		get_tree().call_group("sfx", "play_sweep")
+		_sweep_sfx_cooldown = 0.19
+	var finished := _looked_spill.sweep(delta)
+	if finished:
+		_looked_spill = null
+
+
 func _try_pickup() -> void:
 	var item: DebrisItem = _detect_debris()
 	if item == null:
@@ -313,6 +439,17 @@ func _throw_held_item() -> void:
 
 
 func _update_prompt() -> void:
+	if _current_tool == ToolMode.BROOM:
+		if _looked_spill != null and is_instance_valid(_looked_spill):
+			var pct := int(round((1.0 - _looked_spill.get_remaining_ratio()) * 100.0))
+			prompt_label.text = "[按住左键 / E] 清扫 %s (%d%%)" % [_looked_spill.display_name, pct]
+			prompt_label.visible = true
+			interact_button.text = "按住清扫"
+		else:
+			prompt_label.visible = false
+			interact_button.text = "按住清扫"
+		return
+
 	if _held_item != null and is_instance_valid(_held_item):
 		prompt_label.text = "[E / 左键] 丢出 %s" % _held_item.display_name
 		prompt_label.visible = true

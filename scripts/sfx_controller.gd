@@ -8,12 +8,14 @@ const SAMPLE_RATE: int = 22050
 @export var sfx_impact: AudioStream
 @export var sfx_collect: AudioStream
 @export var sfx_complete: AudioStream
+@export var sfx_sweep: AudioStream
 
 var _pickup_player: AudioStreamPlayer
 var _throw_player: AudioStreamPlayer
 var _impact_player: AudioStreamPlayer
 var _collect_player: AudioStreamPlayer
 var _complete_player: AudioStreamPlayer
+var _sweep_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -24,6 +26,7 @@ func _ready() -> void:
 	_impact_player = _create_player("ImpactPlayer", sfx_impact, 4, -7.0)
 	_collect_player = _create_player("CollectPlayer", sfx_collect, 4, -4.0)
 	_complete_player = _create_player("CompletePlayer", sfx_complete, 1, -3.0)
+	_sweep_player = _create_player("SweepPlayer", sfx_sweep, 3, -9.0)
 
 
 func play_pickup() -> void:
@@ -48,6 +51,10 @@ func play_complete() -> void:
 	if _complete_player != null and _complete_player.stream != null:
 		_complete_player.pitch_scale = 1.0
 		_complete_player.play()
+
+
+func play_sweep() -> void:
+	_play_varied(_sweep_player, 0.9, 1.15, -9.0)
 
 
 func _play_varied(player: AudioStreamPlayer, min_pitch: float, max_pitch: float, volume_db: float) -> void:
@@ -80,6 +87,8 @@ func _ensure_default_streams() -> void:
 		sfx_collect = _synth_chime([523.25, 659.25], 0.11, 0.45)
 	if sfx_complete == null:
 		sfx_complete = _synth_chime([523.25, 659.25, 783.99, 1046.5], 0.13, 0.5)
+	if sfx_sweep == null:
+		sfx_sweep = _synth_brush(0.11, 0.36)
 
 
 func _synth_sweep(duration: float, freq_start: float, freq_end: float, amp: float, add_noise: bool) -> AudioStreamWAV:
@@ -121,6 +130,26 @@ func _synth_chime(notes: Array[float], note_duration: float, amp: float) -> Audi
 			var sample := sin(phase) * 0.8 + sin(phase * 2.0) * 0.2
 			var pcm := clampi(int(sample * env * amp * 32767.0), -32768, 32767)
 			data.encode_s16((base_offset + i) * 2, pcm)
+
+	return _build_wav(data)
+
+
+func _synth_brush(duration: float, amp: float) -> AudioStreamWAV:
+	var sample_count := maxi(int(duration * SAMPLE_RATE), 1)
+	var data := PackedByteArray()
+	data.resize(sample_count * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var prev := 0.0
+
+	for i in sample_count:
+		var t := float(i) / float(sample_count)
+		var env := sin(t * PI) * pow(1.0 - t, 0.7)
+		var white := rng.randf_range(-1.0, 1.0)
+		var hp := white - prev * 0.72
+		prev = white
+		var pcm := clampi(int(hp * env * amp * 32767.0), -32768, 32767)
+		data.encode_s16(i * 2, pcm)
 
 	return _build_wav(data)
 
