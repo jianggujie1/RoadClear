@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="1_gm"]
 [ext_resource type="Script" path="res://scripts/warning_light.gd" id="2_warn"]
@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/tire.glb" id="8_tire_model"]
 [ext_resource type="Script" path="res://scripts/sfx_controller.gd" id="9_sfx"]
 [ext_resource type="PackedScene" path="res://scenes/spill_patch.tscn" id="10_spill"]
+[ext_resource type="PackedScene" path="res://scenes/cone_slot.tscn" id="11_cone_slot"]
+[ext_resource type="Script" path="res://scripts/traffic_spawner.gd" id="12_traffic"]
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 1
@@ -161,6 +163,22 @@ size = Vector3(2.08, 0.32, 0.16)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_collection_zone"]
 size = Vector3(2, 0.9, 3.4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settlement"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.06, 0.08, 0.13, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.95, 0.62, 0.85)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [node name="Main" type="Node3D"]
 
@@ -431,13 +449,13 @@ shape = SubResource("BoxShape3D_collection_zone")
 [node name="AccidentBarriers" type="Node3D" parent="."]
 
 [node name="BarrierNorthLeft" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -3.2, 0, -19.5)
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -4.6, 0, -19.5)
 
 [node name="BarrierNorthCenter" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -20.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, -20.2)
 
 [node name="BarrierNorthRight" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 3.6, 0, -19.5)
+transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 3.8, 0, -19.5)
 
 [node name="BarrierBeacon" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
 transform = Transform3D(0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, 0.848048, -3.7, 0, -2.0)
@@ -449,7 +467,7 @@ transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 
 transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, -4.4, 0, -12.5)
 
 [node name="BarrierSouthLeft" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -3.6, 0, 18.5)
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -4.5, 0, 18.5)
 
 [node name="NorthSceneFillLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.4, -12.0)
@@ -515,6 +533,37 @@ transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, 
 spill_type = 1
 patch_size = Vector2(2.1, 1.9)
 
+[node name="ConeSlotContainer" type="Node3D" parent="."]
+
+[node name="ConeSlot_01" parent="ConeSlotContainer" instance=ExtResource("11_cone_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 13.8)
+
+[node name="ConeSlot_02" parent="ConeSlotContainer" instance=ExtResource("11_cone_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 11.2)
+
+[node name="ConeSlot_03" parent="ConeSlotContainer" instance=ExtResource("11_cone_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, 8.6)
+
+[node name="ConeSupply" type="Node3D" parent="."]
+
+[node name="SpareCone_01" parent="ConeSupply" instance=ExtResource("5_cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.28, 9.4)
+display_name = "封路锥桶"
+counts_for_cleanup = false
+
+[node name="SpareCone_02" parent="ConeSupply" instance=ExtResource("5_cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.28, 9.8)
+display_name = "封路锥桶"
+counts_for_cleanup = false
+
+[node name="SpareCone_03" parent="ConeSupply" instance=ExtResource("5_cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0.28, 9.4)
+display_name = "封路锥桶"
+counts_for_cleanup = false
+
+[node name="TrafficSpawner" type="Node3D" parent="."]
+script = ExtResource("12_traffic")
+
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 12.0)
 
@@ -530,18 +579,101 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
+[node name="DamageFlash" type="ColorRect" parent="GameHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.1, 0.1, 0)
+
 [node name="ProgressLabel" type="Label" parent="GameHUD/HUDRoot"]
 layout_mode = 1
 offset_left = 24.0
 offset_top = 20.0
 offset_right = 540.0
-offset_bottom = 62.0
+offset_bottom = 54.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 24
 text = "已清理: 0 / 16"
+
+[node name="RoadblockLabel" type="Label" parent="GameHUD/HUDRoot"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 56.0
+offset_right = 560.0
+offset_bottom = 88.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+text = "封路: 0/3 (未封路·注意来车)  |  险情: 0"
+
+[node name="WarningLabel" type="Label" parent="GameHUD/HUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 92.0
+offset_right = 320.0
+offset_bottom = 132.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.95, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+text = "⚠ 险情！"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SettlementPanel" type="PanelContainer" parent="GameHUD/HUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -175.0
+offset_right = 210.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_settlement")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GameHUD/HUDRoot/SettlementPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 1, 0.56, 1)
+theme_override_font_sizes/font_size = 28
+text = "路段已畅通！工单结算"
+horizontal_alignment = 1
+
+[node name="DetailsLabel" type="Label" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "清障完成: 16 / 16"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "重新开始 [R]"
 
 [node name="CompleteLabel" type="Label" parent="GameHUD/HUDRoot"]
 visible = false
@@ -583,13 +715,21 @@ theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 15
 text = "WASD 移动 | Shift 冲刺 | F 手电筒 | 1/2 切换工具 | E/左键 搬运或按住清扫 | Esc 释放/锁定鼠标"
 
-[node name="GameManager" type="Node" parent="." node_paths=PackedStringArray("collection_zone", "debris_container", "spill_container", "progress_label", "complete_label")]
+[node name="GameManager" type="Node" parent="." node_paths=PackedStringArray("collection_zone", "debris_container", "spill_container", "cone_slot_container", "traffic_spawner", "progress_label", "roadblock_label", "warning_label", "damage_flash", "complete_label", "settlement_panel", "settlement_details_label", "restart_button")]
 script = ExtResource("1_gm")
 collection_zone = NodePath("../UtilityTruck/CollectionZone")
 debris_container = NodePath("../DebrisContainer")
 spill_container = NodePath("../SpillContainer")
+cone_slot_container = NodePath("../ConeSlotContainer")
+traffic_spawner = NodePath("../TrafficSpawner")
 progress_label = NodePath("../GameHUD/HUDRoot/ProgressLabel")
+roadblock_label = NodePath("../GameHUD/HUDRoot/RoadblockLabel")
+warning_label = NodePath("../GameHUD/HUDRoot/WarningLabel")
+damage_flash = NodePath("../GameHUD/HUDRoot/DamageFlash")
 complete_label = NodePath("../GameHUD/HUDRoot/CompleteLabel")
+settlement_panel = NodePath("../GameHUD/HUDRoot/SettlementPanel")
+settlement_details_label = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/DetailsLabel")
+restart_button = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/RestartButton")
 
 [node name="SfxController" type="Node" parent="."]
 script = ExtResource("9_sfx")

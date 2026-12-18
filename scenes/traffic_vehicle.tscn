@@ -1,0 +1,77 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/traffic_vehicle.gd" id="1_vehicle"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+size = Vector3(1.85, 0.72, 4.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+size = Vector3(1.56, 0.54, 2.0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_headlight"]
+shading_mode = 0
+albedo_color = Color(1, 0.96, 0.82, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_headlight"]
+material = SubResource("StandardMaterial3D_headlight")
+size = Vector3(0.32, 0.14, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_taillight"]
+shading_mode = 0
+albedo_color = Color(1, 0.14, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_taillight"]
+material = SubResource("StandardMaterial3D_taillight")
+size = Vector3(0.32, 0.14, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(1.9, 1.4, 4.1)
+
+[node name="TrafficVehicle" type="Node3D"]
+script = ExtResource("1_vehicle")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_body")
+
+[node name="CabinMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0.15)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cabin")
+
+[node name="HeadlightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.58, -2.07)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_headlight")
+
+[node name="HeadlightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.58, -2.07)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_headlight")
+
+[node name="TaillightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.58, 2.07)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="TaillightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.58, 2.07)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="HeadlightBeam" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, -2.1)
+light_color = Color(1, 0.94, 0.8, 1)
+light_energy = 3.2
+spot_range = 18.0
+spot_angle = 32.0
+
+[node name="HitArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_hit")

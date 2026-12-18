@@ -1,0 +1,57 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/cone_slot.gd" id="1_slot"]
+[ext_resource type="PackedScene" path="res://assets/models/cone.glb" id="2_cone_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_slot"]
+height = 0.75
+radius = 0.44
+
+[sub_resource type="BoxMesh" id="BoxMesh_bar"]
+size = Vector3(0.56, 0.02, 0.06)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pad"]
+top_radius = 0.26
+bottom_radius = 0.28
+height = 0.015
+radial_segments = 16
+rings = 1
+
+[node name="ConeSlot" type="Area3D"]
+collision_layer = 4
+collision_mask = 4
+script = ExtResource("1_slot")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("CylinderShape3D_slot")
+
+[node name="PlaceholderGroup" type="Node3D" parent="."]
+
+[node name="BorderNorth" type="MeshInstance3D" parent="PlaceholderGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -0.26)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bar")
+
+[node name="BorderSouth" type="MeshInstance3D" parent="PlaceholderGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0.26)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bar")
+
+[node name="BorderWest" type="MeshInstance3D" parent="PlaceholderGroup"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.26, 0.015, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bar")
+
+[node name="BorderEast" type="MeshInstance3D" parent="PlaceholderGroup"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.26, 0.015, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bar")
+
+[node name="CenterPad" type="MeshInstance3D" parent="PlaceholderGroup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pad")
+
+[node name="PlacedCone" parent="." instance=ExtResource("2_cone_model")]
+visible = false

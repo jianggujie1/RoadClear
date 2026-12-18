@@ -17,6 +17,7 @@ const DEFAULT_NAMES: Dictionary = {
 
 @export var debris_type: DebrisType = DebrisType.TIRE
 @export var display_name: String = ""
+@export var counts_for_cleanup: bool = true
 
 var is_collected: bool = false
 var is_held: bool = false

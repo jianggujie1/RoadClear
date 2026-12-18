@@ -40,6 +40,9 @@ var _current_tool: ToolMode = ToolMode.CARRY
 var _held_item: DebrisItem = null
 var _looked_item: DebrisItem = null
 var _looked_spill: SpillPatch = null
+var _looked_cone_slot: ConeSlot = null
+var _knockback_vel: Vector3 = Vector3.ZERO
+var _hit_cooldown: float = 0.0
 var _is_sweeping: bool = false
 var _sweep_anim_t: float = 0.0
 var _sweep_sfx_cooldown: float = 0.0
@@ -83,6 +86,14 @@ func add_trauma(amount: float) -> void:
 	_trauma = minf(_trauma + maxf(0.0, amount), 1.0)
 
 
+func on_traffic_hit(push_dir_x: float) -> void:
+	if _hit_cooldown > 0.0:
+		return
+	_hit_cooldown = 1.2
+	add_trauma(0.55)
+	_knockback_vel = Vector3(push_dir_x * 11.5, 2.8, 0.0)
+
+
 func _process(delta: float) -> void:
 	_update_crosshair(delta)
 	_update_camera_shake()
@@ -94,8 +105,12 @@ func _update_crosshair(delta: float) -> void:
 	var target_color := Color(1.0, 1.0, 1.0, 0.85)
 	if _current_tool == ToolMode.CARRY:
 		if _held_item != null and is_instance_valid(_held_item):
-			target_scale = Vector2(0.78, 0.78)
-			target_color = Color(0.75, 0.92, 1.0, 0.8)
+			if _looked_cone_slot != null and is_instance_valid(_looked_cone_slot) and not _looked_cone_slot.is_filled:
+				target_scale = Vector2(1.28, 1.28)
+				target_color = Color(0.45, 1.0, 0.65, 1.0)
+			else:
+				target_scale = Vector2(0.78, 0.78)
+				target_color = Color(0.75, 0.92, 1.0, 0.8)
 		elif _looked_item != null and is_instance_valid(_looked_item):
 			target_scale = Vector2(1.38, 1.38)
 			target_color = Color(1.0, 0.84, 0.3, 1.0)
@@ -194,7 +209,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			elif _current_tool == ToolMode.CARRY and _held_item != null:
-				_throw_held_item()
+				_try_place_or_throw()
 
 
 func _apply_look_delta(relative: Vector2, sensitivity: float) -> void:
@@ -228,6 +243,7 @@ func _set_tool(mode: ToolMode) -> void:
 		_held_item = null
 	_looked_item = null
 	_looked_spill = null
+	_looked_cone_slot = null
 	_is_sweeping = false
 	broom_model.visible = (mode == ToolMode.BROOM)
 	_update_tool_ui()
@@ -248,9 +264,28 @@ func _on_interact_action() -> void:
 	if _current_tool != ToolMode.CARRY:
 		return
 	if _held_item != null:
-		_throw_held_item()
+		_try_place_or_throw()
 	else:
 		_try_pickup()
+
+
+func _try_place_or_throw() -> void:
+	if (
+		_held_item != null
+		and is_instance_valid(_held_item)
+		and _held_item.debris_type == DebrisItem.DebrisType.CONE
+		and _looked_cone_slot != null
+		and is_instance_valid(_looked_cone_slot)
+		and not _looked_cone_slot.is_filled
+	):
+		var slot := _looked_cone_slot
+		var item := _held_item
+		_held_item = null
+		_looked_cone_slot = null
+		slot.place_cone(item)
+		_update_prompt()
+		return
+	_throw_held_item()
 
 
 func _handle_screen_touch(touch: InputEventScreenTouch) -> void:
@@ -292,6 +327,7 @@ func _update_joystick(touch_pos: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_hit_cooldown = maxf(_hit_cooldown - delta, 0.0)
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 
@@ -314,6 +350,15 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, target_speed * 12.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, target_speed * 12.0 * delta)
 
+	if absf(_knockback_vel.x) > 0.5:
+		velocity.x = _knockback_vel.x
+		_knockback_vel.x = move_toward(_knockback_vel.x, 0.0, 26.0 * delta)
+	else:
+		_knockback_vel.x = 0.0
+	if _knockback_vel.y > 0.0:
+		velocity.y = _knockback_vel.y
+		_knockback_vel.y = 0.0
+
 	move_and_slide()
 
 	_sweep_sfx_cooldown = maxf(_sweep_sfx_cooldown - delta, 0.0)
@@ -324,6 +369,7 @@ func _physics_process(delta: float) -> void:
 		if _held_item != null:
 			if not is_instance_valid(_held_item) or _held_item.is_collected:
 				_held_item = null
+				_looked_cone_slot = null
 			else:
 				var target_pos: Vector3 = _get_safe_hold_position()
 				var blend: float = 1.0 - exp(-hold_follow_speed * delta)
@@ -332,11 +378,17 @@ func _physics_process(delta: float) -> void:
 					hold_point.global_basis.orthonormalized(),
 					blend
 				)
+				if _held_item.debris_type == DebrisItem.DebrisType.CONE:
+					_looked_cone_slot = _detect_cone_slot()
+				else:
+					_looked_cone_slot = null
 			_looked_item = null
 		else:
+			_looked_cone_slot = null
 			_looked_item = _detect_debris()
 	else:
 		_looked_item = null
+		_looked_cone_slot = null
 		_looked_spill = _detect_spill()
 		_process_sweeping(delta)
 
@@ -382,6 +434,17 @@ func _detect_spill() -> SpillPatch:
 		var spill := collider as SpillPatch
 		if not spill.is_cleaned:
 			return spill
+	return null
+
+
+func _detect_cone_slot() -> ConeSlot:
+	if not interact_ray.is_colliding():
+		return null
+	var collider: Object = interact_ray.get_collider()
+	if collider is ConeSlot:
+		var slot := collider as ConeSlot
+		if not slot.is_filled:
+			return slot
 	return null
 
 
@@ -451,9 +514,14 @@ func _update_prompt() -> void:
 		return
 
 	if _held_item != null and is_instance_valid(_held_item):
-		prompt_label.text = "[E / 左键] 丢出 %s" % _held_item.display_name
-		prompt_label.visible = true
-		interact_button.text = "丢出"
+		if _looked_cone_slot != null and is_instance_valid(_looked_cone_slot) and not _looked_cone_slot.is_filled:
+			prompt_label.text = "[E / 左键] 放置封路锥桶"
+			prompt_label.visible = true
+			interact_button.text = "放置锥桶"
+		else:
+			prompt_label.text = "[E / 左键] 丢出 %s" % _held_item.display_name
+			prompt_label.visible = true
+			interact_button.text = "丢出"
 	elif _looked_item != null and is_instance_valid(_looked_item):
 		prompt_label.text = "[E] 拾取 %s" % _looked_item.display_name
 		prompt_label.visible = true

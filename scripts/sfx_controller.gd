@@ -9,6 +9,8 @@ const SAMPLE_RATE: int = 22050
 @export var sfx_collect: AudioStream
 @export var sfx_complete: AudioStream
 @export var sfx_sweep: AudioStream
+@export var sfx_horn: AudioStream
+@export var sfx_warning: AudioStream
 
 var _pickup_player: AudioStreamPlayer
 var _throw_player: AudioStreamPlayer
@@ -16,6 +18,8 @@ var _impact_player: AudioStreamPlayer
 var _collect_player: AudioStreamPlayer
 var _complete_player: AudioStreamPlayer
 var _sweep_player: AudioStreamPlayer
+var _horn_player: AudioStreamPlayer
+var _warning_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -27,6 +31,8 @@ func _ready() -> void:
 	_collect_player = _create_player("CollectPlayer", sfx_collect, 4, -4.0)
 	_complete_player = _create_player("CompletePlayer", sfx_complete, 1, -3.0)
 	_sweep_player = _create_player("SweepPlayer", sfx_sweep, 3, -9.0)
+	_horn_player = _create_player("HornPlayer", sfx_horn, 2, -6.0)
+	_warning_player = _create_player("WarningPlayer", sfx_warning, 2, -4.0)
 
 
 func play_pickup() -> void:
@@ -55,6 +61,14 @@ func play_complete() -> void:
 
 func play_sweep() -> void:
 	_play_varied(_sweep_player, 0.9, 1.15, -9.0)
+
+
+func play_horn() -> void:
+	_play_varied(_horn_player, 0.94, 1.08, -6.0)
+
+
+func play_warning() -> void:
+	_play_varied(_warning_player, 0.98, 1.03, -4.0)
 
 
 func _play_varied(player: AudioStreamPlayer, min_pitch: float, max_pitch: float, volume_db: float) -> void:
@@ -89,6 +103,10 @@ func _ensure_default_streams() -> void:
 		sfx_complete = _synth_chime([523.25, 659.25, 783.99, 1046.5], 0.13, 0.5)
 	if sfx_sweep == null:
 		sfx_sweep = _synth_brush(0.11, 0.36)
+	if sfx_horn == null:
+		sfx_horn = _synth_horn(0.24, 0.42)
+	if sfx_warning == null:
+		sfx_warning = _synth_chime([660.0, 440.0], 0.1, 0.52)
 
 
 func _synth_sweep(duration: float, freq_start: float, freq_end: float, amp: float, add_noise: bool) -> AudioStreamWAV:
@@ -149,6 +167,26 @@ func _synth_brush(duration: float, amp: float) -> AudioStreamWAV:
 		var hp := white - prev * 0.72
 		prev = white
 		var pcm := clampi(int(hp * env * amp * 32767.0), -32768, 32767)
+		data.encode_s16(i * 2, pcm)
+
+	return _build_wav(data)
+
+
+func _synth_horn(duration: float, amp: float) -> AudioStreamWAV:
+	var sample_count := maxi(int(duration * SAMPLE_RATE), 1)
+	var data := PackedByteArray()
+	data.resize(sample_count * 2)
+	var phase_a := 0.0
+	var phase_b := 0.0
+
+	for i in sample_count:
+		var t := float(i) / float(sample_count)
+		var env := sin(minf(t * 10.0, 1.0) * PI * 0.5) * sin(minf((1.0 - t) * 8.0, 1.0) * PI * 0.5)
+		phase_a += TAU * 392.0 / float(SAMPLE_RATE)
+		phase_b += TAU * 494.0 / float(SAMPLE_RATE)
+		var tone := sin(phase_a) * 0.55 + sin(phase_b) * 0.45
+		var sample := clampf(tone * 1.35, -1.0, 1.0)
+		var pcm := clampi(int(sample * env * amp * 32767.0), -32768, 32767)
 		data.encode_s16(i * 2, pcm)
 
 	return _build_wav(data)
