@@ -51,6 +51,11 @@ const INCIDENT_PENALTY: int = 150
 @export var safety_badge_label: Label
 @export var grade_label: Label
 @export var player_node: Node3D
+@export var next_shift_button: Button
+@export var title_button: Button
+@export var shift_title_label: Label
+@export var world_environment: WorldEnvironment
+@export var rain_particles: Node3D
 
 @export var combo_window: float = 9.5
 @export var par_time_seconds: float = 180.0
@@ -86,6 +91,13 @@ var _player_connected: bool = false
 var _safety_level: int = 0
 var _safety_text: String = "危险 · 未封控"
 
+var _active_shift_idx: int = 0
+var _active_shift_name: String = "雨夜追尾"
+var _active_base_fee: int = BASE_DISPATCH_FEE
+var _active_traffic_speed_mult: float = 1.0
+var _active_dispatch_intro: String = "调度中心：东向主线夜间事故，请先布设锥桶与耀斑封控车道。"
+var _is_new_best: bool = false
+
 var _progress_tween: Tween
 var _combo_tween: Tween
 var _dispatch_tween: Tween
@@ -116,7 +128,12 @@ func _ready() -> void:
 		damage_flash.color = col
 	if restart_button != null:
 		restart_button.pressed.connect(_on_restart_pressed)
+	if next_shift_button != null:
+		next_shift_button.pressed.connect(next_shift)
+	if title_button != null:
+		title_button.pressed.connect(return_to_title)
 
+	_apply_shift_preset()
 	_connect_player_signals()
 
 	if collection_zone != null:
@@ -130,11 +147,13 @@ func _ready() -> void:
 			traffic_spawner.safety_state_changed.connect(_on_safety_state_changed)
 		if traffic_spawner.has_signal("near_miss_triggered"):
 			traffic_spawner.near_miss_triggered.connect(_on_near_miss_triggered)
+		if not is_equal_approx(_active_traffic_speed_mult, 1.0):
+			traffic_spawner.child_entered_tree.connect(_on_traffic_child_entered)
 		_safety_level = traffic_spawner.get_safety_level()
 		_safety_text = traffic_spawner.get_safety_label()
 
 	_update_ui()
-	_post_dispatch("调度中心：东向主线夜间事故，请先布设锥桶与耀斑封控车道。", Color(1.0, 0.82, 0.36, 1.0))
+	_post_dispatch(_active_dispatch_intro, Color(1.0, 0.82, 0.36, 1.0))
 
 	print("[RoadClear] 事故现场初始化完成，待清理散落物: %d，地面污渍: %d，封路点位: %d" % [
 		total_debris_count,
@@ -186,6 +205,103 @@ func get_elapsed_time_formatted() -> String:
 
 func get_current_phase_name() -> String:
 	return str(PHASE_NAMES.get(current_phase, "现场处置"))
+
+
+func is_completed() -> bool:
+	return _completed
+
+
+func next_shift() -> void:
+	get_tree().paused = false
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs != null and gs.has_method("advance_shift"):
+		var advanced := bool(gs.call("advance_shift"))
+		if not advanced and gs.has_method("set_selected_shift"):
+			gs.call("set_selected_shift", 0)
+	get_tree().reload_current_scene()
+
+
+func return_to_title() -> void:
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if ResourceLoader.exists("res://scenes/title.tscn"):
+		get_tree().change_scene_to_file("res://scenes/title.tscn")
+	else:
+		get_tree().reload_current_scene()
+
+
+func _apply_shift_preset() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs == null or not gs.has_method("get_shift_data"):
+		if shift_title_label != null:
+			shift_title_label.text = "班次 1/3 · %s" % _active_shift_name
+		return
+
+	var data: Dictionary = gs.call("get_shift_data", -1)
+	if data.is_empty():
+		return
+
+	_active_shift_idx = int(data.get("id", 0))
+	_active_shift_name = str(data.get("name", "雨夜追尾"))
+	_active_base_fee = int(data.get("base_fee", BASE_DISPATCH_FEE))
+	_active_traffic_speed_mult = maxf(0.5, float(data.get("traffic_speed_mult", 1.0)))
+	_active_dispatch_intro = str(data.get("dispatch_intro", _active_dispatch_intro))
+	par_time_seconds = float(data.get("par_time", par_time_seconds))
+
+	var shift_count := int(gs.call("get_shift_count")) if gs.has_method("get_shift_count") else 3
+	if shift_title_label != null:
+		shift_title_label.text = "班次 %d/%d · %s" % [_active_shift_idx + 1, shift_count, _active_shift_name]
+
+	if next_shift_button != null:
+		next_shift_button.text = "下一班次" if (_active_shift_idx + 1 < shift_count) else "重新巡逻 (班次 1)"
+
+	# Apply dynamic fog preset safely to WorldEnvironment
+	var env_node := world_environment
+	if env_node == null or not is_instance_valid(env_node):
+		env_node = _find_node_by_type(get_tree().current_scene, WorldEnvironment) as WorldEnvironment
+	if env_node != null and env_node.environment != null:
+		var env_copy := env_node.environment.duplicate() as Environment
+		if env_copy != null:
+			env_copy.fog_density = float(data.get("fog_density", env_copy.fog_density))
+			var fc: Variant = data.get("fog_color", env_copy.fog_light_color)
+			if fc is Color:
+				env_copy.fog_light_color = fc
+			env_node.environment = env_copy
+
+	# Apply rain density safely if RainParticles node is present
+	var rain_node := rain_particles
+	if rain_node == null or not is_instance_valid(rain_node):
+		var root := get_tree().current_scene
+		if root != null:
+			rain_node = root.find_child("RainParticles", true, false) as Node3D
+	if rain_node != null:
+		var rain_amount := int(data.get("rain_amount", 120))
+		if "amount_ratio" in rain_node:
+			rain_node.set("amount_ratio", clampf(float(rain_amount) / 180.0, 0.3, 1.0))
+		elif "amount" in rain_node:
+			rain_node.set("amount", maxi(rain_amount, 24))
+
+
+func _find_node_by_type(root: Node, target_type: Variant) -> Node:
+	if root == null:
+		return null
+	if is_instance_of(root, target_type):
+		return root
+	for child in root.get_children():
+		var found := _find_node_by_type(child, target_type)
+		if found != null:
+			return found
+	return null
+
+
+func _on_traffic_child_entered(node: Node) -> void:
+	if not (node is TrafficVehicle):
+		return
+	var v := node as TrafficVehicle
+	v.fast_speed *= _active_traffic_speed_mult
+	v.safe_speed *= lerpf(1.0, _active_traffic_speed_mult, 0.65)
+	v.brake_speed *= lerpf(1.0, _active_traffic_speed_mult, 0.45)
+	v.current_speed *= _active_traffic_speed_mult
 
 
 func _connect_player_signals() -> void:
@@ -596,8 +712,12 @@ func _show_complete_ui() -> void:
 	if elapsed_time < par_time_seconds and par_time_seconds > 0.0:
 		time_bonus = int(round(((par_time_seconds - elapsed_time) / par_time_seconds) * float(PAR_TIME_MAX_BONUS)))
 	var penalty := incident_count * INCIDENT_PENALTY
-	var final_score := maxi(0, BASE_DISPATCH_FEE + roadblock_bonus + flare_bonus + combo_bonus_total + time_bonus - penalty)
+	var final_score := maxi(0, _active_base_fee + roadblock_bonus + flare_bonus + combo_bonus_total + time_bonus - penalty)
 	var grade := _compute_grade(final_score)
+
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs != null and gs.has_method("record_shift_result"):
+		_is_new_best = bool(gs.call("record_shift_result", _active_shift_idx, final_score, grade, elapsed_time))
 
 	mission_completed.emit(final_score, grade)
 
@@ -608,8 +728,10 @@ func _show_complete_ui() -> void:
 
 	if settlement_panel != null and settlement_details_label != null:
 		var cone_note := "" if (total_cones == 0 or _road_blocked) else " (未封满)"
+		var best_tag := "  ★ 新纪录!" if _is_new_best else ""
 		settlement_details_label.text = (
-			"评级: %s    |    耗时: %s\n"
+			"班次: %s    |    评级: %s%s\n"
+			+ "耗时: %s  (目标 %02d:%02d)\n"
 			+ "清障: %d/%d  (大件 %d/%d · 污渍 %d/%d)\n"
 			+ "封路锥桶: %d/%d%s  |  耀斑: %d\n"
 			+ "最高连击: x%d  |  险情: %d 次\n"
@@ -620,8 +742,12 @@ func _show_complete_ui() -> void:
 			+ "险情扣款: -%d\n"
 			+ "最终结算得分: %d"
 		) % [
+			_active_shift_name,
 			grade,
+			best_tag,
 			get_elapsed_time_formatted(),
+			int(par_time_seconds) / 60,
+			int(par_time_seconds) % 60,
 			cleaned_count,
 			total_count,
 			cleaned_debris_count,
@@ -634,7 +760,7 @@ func _show_complete_ui() -> void:
 			flares_deployed,
 			maxi(1, max_combo_reached),
 			incident_count,
-			BASE_DISPATCH_FEE,
+			_active_base_fee,
 			roadblock_bonus,
 			flare_bonus,
 			combo_bonus_total,
@@ -685,4 +811,5 @@ func _call_sfx_arg(method_name: String, arg: Variant) -> void:
 
 
 func _on_restart_pressed() -> void:
+	get_tree().paused = false
 	get_tree().reload_current_scene()

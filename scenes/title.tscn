@@ -1,0 +1,668 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/title_screen.gd" id="1_title"]
+[ext_resource type="Script" path="res://scripts/warning_light.gd" id="2_warn"]
+[ext_resource type="PackedScene" path="res://assets/models/tow_truck.glb" id="3_tow"]
+[ext_resource type="PackedScene" path="res://assets/models/crashed_sedan.glb" id="4_sedan"]
+[ext_resource type="PackedScene" path="res://assets/models/crashed_van.glb" id="5_van"]
+[ext_resource type="PackedScene" path="res://assets/models/guardrail_segment.glb" id="6_rail"]
+[ext_resource type="PackedScene" path="res://assets/models/highway_lamp.glb" id="7_lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/light_tower.glb" id="8_tower"]
+[ext_resource type="PackedScene" path="res://assets/models/highway_sign.glb" id="9_sign"]
+[ext_resource type="PackedScene" path="res://assets/models/cone.glb" id="10_cone"]
+[ext_resource type="PackedScene" path="res://assets/models/oil_drum.glb" id="11_drum"]
+[ext_resource type="PackedScene" path="res://assets/models/delineator_post.glb" id="12_delineator"]
+[ext_resource type="PackedScene" path="res://scenes/road_barrier.tscn" id="13_barrier"]
+[ext_resource type="PackedScene" path="res://assets/models/absorb_bag.glb" id="14_bag"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="15_pause"]
+[ext_resource type="Shader" path="res://shaders/wet_asphalt.gdshader" id="16_asphalt"]
+[ext_resource type="Shader" path="res://shaders/beacon_cone.gdshader" id="17_beacon"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_title"]
+sky_top_color = Color(0.022, 0.038, 0.088, 1)
+sky_horizon_color = Color(0.075, 0.108, 0.185, 1)
+sky_curve = 0.24
+ground_bottom_color = Color(0.016, 0.024, 0.044, 1)
+ground_horizon_color = Color(0.055, 0.082, 0.142, 1)
+ground_curve = 0.2
+
+[sub_resource type="Sky" id="Sky_title"]
+sky_material = SubResource("ProceduralSkyMaterial_title")
+radiance_size = 1
+
+[sub_resource type="Environment" id="Environment_title"]
+background_mode = 2
+sky = SubResource("Sky_title")
+ambient_light_source = 2
+ambient_light_color = Color(0.18, 0.25, 0.4, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 3
+tonemap_exposure = 1.12
+fog_enabled = true
+fog_mode = 0
+fog_light_color = Color(0.055, 0.075, 0.14, 1)
+fog_density = 0.018
+fog_sky_affect = 0.48
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_asphalt"]
+shader = ExtResource("16_asphalt")
+shader_parameter/base_color = Color(0.068, 0.076, 0.095, 1)
+shader_parameter/wet_tint = Color(0.028, 0.038, 0.056, 1)
+shader_parameter/wetness = 0.8
+shader_parameter/puddle_amount = 0.52
+shader_parameter/puddle_scale = 0.24
+shader_parameter/roughness_dry = 0.62
+shader_parameter/roughness_wet = 0.12
+shader_parameter/specular_level = 0.54
+shader_parameter/normal_strength = 0.08
+shader_parameter/grain_strength = 0.034
+shader_parameter/rain_ripple_strength = 0.16
+shader_parameter/road_width = 12.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_road"]
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(12, 0.2, 140)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_berm"]
+albedo_color = Color(0.032, 0.044, 0.042, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_berm"]
+material = SubResource("StandardMaterial3D_berm")
+size = Vector3(16, 2.8, 140)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lane"]
+albedo_color = Color(0.86, 0.85, 0.78, 1)
+roughness = 0.34
+
+[sub_resource type="BoxMesh" id="BoxMesh_edge"]
+material = SubResource("StandardMaterial3D_lane")
+size = Vector3(0.16, 0.012, 138)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dash"]
+material = SubResource("StandardMaterial3D_lane")
+size = Vector3(0.16, 0.012, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gantry"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+metallic = 0.45
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_post"]
+material = SubResource("StandardMaterial3D_gantry")
+size = Vector3(0.42, 7.6, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_beam"]
+material = SubResource("StandardMaterial3D_gantry")
+size = Vector3(14.8, 0.55, 0.45)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lamp_halo"]
+top_radius = 0.24
+bottom_radius = 3.2
+height = 7.0
+radial_segments = 18
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lamp_halo"]
+render_priority = 1
+shader = ExtResource("17_beacon")
+shader_parameter/beam_color = Color(1, 0.72, 0.32, 1)
+shader_parameter/opacity = 0.14
+shader_parameter/energy = 1.4
+shader_parameter/axial_fade_power = 2.1
+shader_parameter/top_fade = 0.06
+shader_parameter/edge_softness = 2.2
+shader_parameter/mist_strength = 0.16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_amber_bulb"]
+albedo_color = Color(1, 0.68, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.58, 0.06, 1)
+emission_energy_multiplier = 4.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_bulb"]
+material = SubResource("StandardMaterial3D_amber_bulb")
+radius = 0.095
+height = 0.19
+radial_segments = 12
+rings = 6
+
+[sub_resource type="Gradient" id="Gradient_smoke_tex"]
+offsets = PackedFloat32Array(0, 0.35, 0.72, 1)
+colors = PackedColorArray(0.76, 0.8, 0.86, 0.34, 0.62, 0.67, 0.75, 0.18, 0.45, 0.5, 0.58, 0.06, 0.4, 0.45, 0.52, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_smoke"]
+gradient = SubResource("Gradient_smoke_tex")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.95, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_smoke"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("GradientTexture2D_smoke")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="QuadMesh_smoke"]
+material = SubResource("StandardMaterial3D_smoke")
+size = Vector2(0.95, 0.95)
+
+[sub_resource type="Gradient" id="Gradient_smoke_ramp"]
+offsets = PackedFloat32Array(0, 0.2, 0.72, 1)
+colors = PackedColorArray(0.85, 0.88, 0.94, 0, 0.85, 0.88, 0.94, 0.85, 0.7, 0.75, 0.84, 0.42, 0.55, 0.62, 0.72, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rain"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.68, 0.8, 0.98, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rain"]
+material = SubResource("StandardMaterial3D_rain")
+size = Vector3(0.011, 0.5, 0.011)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cta"]
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 14.0
+bg_color = Color(0.86, 0.54, 0.08, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.36, 0.96)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cta_hover"]
+content_margin_left = 36.0
+content_margin_top = 14.0
+content_margin_right = 36.0
+content_margin_bottom = 14.0
+bg_color = Color(0.96, 0.62, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.92, 0.56, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_ghost"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.09, 0.14, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.58, 0.82, 0.68)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Gradient" id="Gradient_title_vignette"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.016, 0.026, 0.052, 0.68, 0.016, 0.026, 0.052, 0.28, 0.016, 0.026, 0.052, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_title_vignette"]
+gradient = SubResource("Gradient_title_vignette")
+width = 128
+height = 4
+fill_from = Vector2(0, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="TitleScreen" type="Node3D" node_paths=PackedStringArray("camera", "world_environment", "sedan_node", "van_node", "rain_particles", "pause_menu", "play_button", "settings_button", "quit_button", "shift_cards_container", "selected_info_label")]
+script = ExtResource("1_title")
+camera = NodePath("Camera3D")
+world_environment = NodePath("WorldEnvironment")
+sedan_node = NodePath("Diorama/CrashedSedan")
+van_node = NodePath("Diorama/CrashedVan")
+rain_particles = NodePath("Diorama/RainParticles")
+pause_menu = NodePath("PauseMenu")
+play_button = NodePath("TitleUI/Root/LeftColumn/ActionRow/PlayButton")
+settings_button = NodePath("TitleUI/Root/LeftColumn/ActionRow/SettingsButton")
+quit_button = NodePath("TitleUI/Root/LeftColumn/ActionRow/QuitButton")
+shift_cards_container = NodePath("TitleUI/Root/BottomBar/ShiftCards")
+selected_info_label = NodePath("TitleUI/Root/BottomBar/SelectedInfoLabel")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_title")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.939693, -0.219846, 0.262003, 0, 0.766044, 0.642788, -0.34202, -0.604023, 0.719846, 0, 22, 0)
+light_color = Color(0.6, 0.76, 1, 1)
+light_energy = 0.56
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.94, 0.05, -0.34, 0, 0.99, 0.14, 0.34, -0.13, 0.93, -1.8, 2.35, 11.2)
+current = true
+fov = 62.0
+near = 0.05
+far = 220.0
+
+[node name="Diorama" type="Node3D" parent="."]
+
+[node name="Road" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_road")
+
+[node name="BermL" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -15.5, 0.5, -8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_berm")
+
+[node name="BermR" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0, 1, 15.5, 0.5, -8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_berm")
+
+[node name="EdgeL" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 0.009, -8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_edge")
+
+[node name="EdgeR" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 0.009, -8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_edge")
+
+[node name="Dash1" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 6)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dash")
+
+[node name="Dash2" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dash")
+
+[node name="Dash3" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, -6)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dash")
+
+[node name="Dash4" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, -12)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dash")
+
+[node name="Dash5" type="MeshInstance3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.009, -18)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dash")
+
+[node name="RailL1" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.05, 0, -4)
+
+[node name="RailL2" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.05, 0, -8)
+
+[node name="RailL3" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.05, 0, -12)
+
+[node name="RailL4" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.05, 0, 0)
+
+[node name="RailL5" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.05, 0, 4)
+
+[node name="RailR1" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.05, 0, -4)
+
+[node name="RailR2" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.05, 0, -8)
+
+[node name="RailR3" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.05, 0, -12)
+
+[node name="RailR4" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.05, 0, 0)
+
+[node name="RailR5" parent="Diorama" instance=ExtResource("6_rail")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.05, 0, 4)
+
+[node name="LampL" type="Node3D" parent="Diorama"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.65, 0, -8)
+
+[node name="Model" parent="Diorama/LampL" instance=ExtResource("7_lamp")]
+
+[node name="Spot" type="SpotLight3D" parent="Diorama/LampL"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 6.2
+spot_range = 17.5
+spot_angle = 54.0
+
+[node name="Halo" type="MeshInstance3D" parent="Diorama/LampL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+
+[node name="LampR" type="Node3D" parent="Diorama"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.65, 0, -8)
+
+[node name="Model" parent="Diorama/LampR" instance=ExtResource("7_lamp")]
+
+[node name="Spot" type="SpotLight3D" parent="Diorama/LampR"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 6.2
+spot_range = 17.5
+spot_angle = 54.0
+
+[node name="Halo" type="MeshInstance3D" parent="Diorama/LampR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+
+[node name="Gantry" type="Node3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+
+[node name="PostL" type="MeshInstance3D" parent="Diorama/Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 3.8, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_g_post")
+
+[node name="PostR" type="MeshInstance3D" parent="Diorama/Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.8, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_g_post")
+
+[node name="Beam" type="MeshInstance3D" parent="Diorama/Gantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_g_beam")
+
+[node name="Sign" parent="Diorama/Gantry" instance=ExtResource("9_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, 0.34)
+
+[node name="TowTruck" type="Node3D" parent="Diorama"]
+transform = Transform3D(0.996195, 0, -0.087156, 0, 1, 0, 0.087156, 0, 0.996195, 3.2, 0, 1.2)
+
+[node name="Model" parent="Diorama/TowTruck" instance=ExtResource("3_tow")]
+
+[node name="AmberStrobe" type="OmniLight3D" parent="Diorama/TowTruck" node_paths=PackedStringArray("bulb_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -1.82)
+light_color = Color(1, 0.62, 0.08, 1)
+light_energy = 7.5
+omni_range = 24.0
+script = ExtResource("2_warn")
+strobe_mode = 0
+min_energy = 0.5
+max_energy = 9.0
+flash_period = 1.18
+bulb_mesh = NodePath("Bulb")
+
+[node name="Bulb" type="MeshInstance3D" parent="Diorama/TowTruck/AmberStrobe"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_bulb")
+
+[node name="RBStrobe" type="OmniLight3D" parent="Diorama/TowTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 2.66, -1.82)
+light_color = Color(1, 0.14, 0.12, 1)
+light_energy = 6.5
+omni_range = 22.0
+script = ExtResource("2_warn")
+strobe_mode = 1
+min_energy = 0.5
+max_energy = 8.2
+flash_period = 0.92
+color_primary = Color(1, 0.14, 0.12, 1)
+color_secondary = Color(0.16, 0.48, 1, 1)
+
+[node name="WorkSpot" type="SpotLight3D" parent="Diorama/TowTruck"]
+transform = Transform3D(-0.965926, -0.166366, 0.198267, 0, 0.766044, 0.642788, -0.258819, 0.620885, -0.739942, -0.68, 2.48, -0.96)
+light_color = Color(0.92, 0.96, 1, 1)
+light_energy = 5.6
+spot_range = 20.0
+spot_angle = 52.0
+
+[node name="CrashedSedan" type="Node3D" parent="Diorama"]
+transform = Transform3D(-0.935, 0, 0.354, 0, 1, 0, -0.354, 0, -0.935, 1.85, 0, -10.8)
+
+[node name="Model" parent="Diorama/CrashedSedan" instance=ExtResource("4_sedan")]
+
+[node name="Smoke" type="CPUParticles3D" parent="Diorama/CrashedSedan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.85, -1.53)
+cast_shadow = 0
+amount = 24
+lifetime = 3.0
+preprocess = 1.6
+local_coords = false
+mesh = SubResource("QuadMesh_smoke")
+emission_shape = 3
+emission_box_extents = Vector3(0.45, 0.12, 0.38)
+direction = Vector3(0.18, 1, 0.08)
+spread = 22.0
+gravity = Vector3(0.22, 0.42, 0)
+initial_velocity_min = 0.55
+initial_velocity_max = 1.05
+scale_amount_min = 0.75
+scale_amount_max = 2.2
+color_ramp = SubResource("Gradient_smoke_ramp")
+
+[node name="Headlight" type="SpotLight3D" parent="Diorama/CrashedSedan"]
+transform = Transform3D(1, 0, 0, 0, 0.99, 0.14, 0, -0.14, 0.99, 0.62, 0.69, -2.02)
+light_color = Color(1, 0.94, 0.76, 1)
+light_energy = 5.0
+spot_range = 19.0
+spot_angle = 32.0
+
+[node name="CrashedVan" type="Node3D" parent="Diorama"]
+visible = false
+transform = Transform3D(-0.935, 0, 0.354, 0, 1, 0, -0.354, 0, -0.935, 1.85, 0, -10.8)
+
+[node name="Model" parent="Diorama/CrashedVan" instance=ExtResource("5_van")]
+
+[node name="Smoke" type="CPUParticles3D" parent="Diorama/CrashedVan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 1.15, -1.85)
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 3.0
+preprocess = 1.6
+local_coords = false
+mesh = SubResource("QuadMesh_smoke")
+emission_shape = 3
+emission_box_extents = Vector3(0.45, 0.14, 0.38)
+direction = Vector3(0.18, 1, 0.08)
+spread = 22.0
+gravity = Vector3(0.22, 0.42, 0)
+initial_velocity_min = 0.55
+initial_velocity_max = 1.05
+scale_amount_min = 0.75
+scale_amount_max = 2.2
+color_ramp = SubResource("Gradient_smoke_ramp")
+
+[node name="Headlight" type="SpotLight3D" parent="Diorama/CrashedVan"]
+transform = Transform3D(1, 0, 0, 0, 0.99, 0.14, 0, -0.14, 0.99, 0.65, 0.88, -2.35)
+visible = false
+light_color = Color(1, 0.94, 0.76, 1)
+light_energy = 5.0
+spot_range = 19.0
+spot_angle = 32.0
+
+[node name="TowerL" type="Node3D" parent="Diorama"]
+transform = Transform3D(0.68, 0, -0.73, 0, 1, 0, 0.73, 0, 0.68, -4.4, 0, -5.0)
+
+[node name="Model" parent="Diorama/TowerL" instance=ExtResource("8_tower")]
+
+[node name="Spot" type="SpotLight3D" parent="Diorama/TowerL"]
+transform = Transform3D(1, 0, 0, 0, 0.945519, 0.325568, 0, -0.325568, 0.945519, 0, 2.783, -0.04)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 6.2
+spot_range = 18.0
+spot_angle = 48.0
+
+[node name="Cone1" parent="Diorama" instance=ExtResource("10_cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, 1.5)
+
+[node name="Cone2" parent="Diorama" instance=ExtResource("10_cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -1.5)
+
+[node name="Drum1" parent="Diorama" instance=ExtResource("11_drum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -4.8)
+
+[node name="Bag1" parent="Diorama" instance=ExtResource("14_bag")]
+transform = Transform3D(0.95, 0, 0.31, 0, 1, 0, -0.31, 0, 0.95, 4.75, 0, 3.8)
+
+[node name="DelL" parent="Diorama" instance=ExtResource("12_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -2.0)
+
+[node name="DelR" parent="Diorama" instance=ExtResource("12_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -2.0)
+
+[node name="BarrierL" parent="Diorama" instance=ExtResource("13_barrier")]
+transform = Transform3D(0.95, 0, 0.31, 0, 1, 0, -0.31, 0, 0.95, -4.2, 0, -12.5)
+
+[node name="RainParticles" type="CPUParticles3D" parent="Diorama"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, -2)
+cast_shadow = 0
+amount = 120
+lifetime = 0.8
+preprocess = 0.6
+mesh = SubResource("BoxMesh_rain")
+emission_shape = 3
+emission_box_extents = Vector3(11, 0.5, 13)
+direction = Vector3(0.08, -1, 0.04)
+spread = 4.5
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 12.0
+initial_velocity_max = 15.5
+
+[node name="TitleUI" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Root" type="Control" parent="TitleUI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LeftShade" type="TextureRect" parent="TitleUI/Root"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 760.0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_title_vignette")
+expand_mode = 1
+
+[node name="LeftColumn" type="VBoxContainer" parent="TitleUI/Root"]
+layout_mode = 1
+offset_left = 56.0
+offset_top = 86.0
+offset_right = 620.0
+offset_bottom = 410.0
+theme_override_constants/separation = 14
+
+[node name="TagLabel" type="Label" parent="TitleUI/Root/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.74, 0.22, 0.96)
+theme_override_font_sizes/font_size = 15
+text = "HIGHWAY INCIDENT RESPONSE · NIGHT SHIFT"
+
+[node name="GameTitle" type="Label" parent="TitleUI/Root/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 68
+text = "ROADCLEAR"
+
+[node name="Subtitle" type="Label" parent="TitleUI/Root/LeftColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.98, 0.94)
+theme_override_font_sizes/font_size = 24
+text = "夜行清障 · 高速公路应急救援"
+
+[node name="Spacer" type="Control" parent="TitleUI/Root/LeftColumn"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+
+[node name="ActionRow" type="HBoxContainer" parent="TitleUI/Root/LeftColumn"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PlayButton" type="Button" parent="TitleUI/Root/LeftColumn/ActionRow"]
+custom_minimum_size = Vector2(210, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.08, 0.08, 0.08, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_cta")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cta_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cta_hover")
+text = "开始出警"
+
+[node name="SettingsButton" type="Button" parent="TitleUI/Root/LeftColumn/ActionRow"]
+custom_minimum_size = Vector2(106, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_ghost")
+text = "设置"
+
+[node name="QuitButton" type="Button" parent="TitleUI/Root/LeftColumn/ActionRow"]
+custom_minimum_size = Vector2(106, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.86, 0.88, 0.94, 0.9)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_ghost")
+text = "退出"
+
+[node name="BottomBar" type="VBoxContainer" parent="TitleUI/Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_top = -172.0
+offset_right = -56.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="ShiftHeading" type="Label" parent="TitleUI/Root/BottomBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.86, 1, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "选择值勤班次"
+
+[node name="ShiftCards" type="HBoxContainer" parent="TitleUI/Root/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SelectedInfoLabel" type="Label" parent="TitleUI/Root/BottomBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.98, 0.84)
+theme_override_font_sizes/font_size = 15
+text = "东向主线夜间双车追尾，路面湿滑，中雨。  |  基础出车费 +1000  |  标准耗时 180s"
+
+[node name="PauseMenu" parent="." instance=ExtResource("15_pause")]
+allow_pause = false

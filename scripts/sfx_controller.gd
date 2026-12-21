@@ -79,18 +79,41 @@ func _ready() -> void:
 	_land_player = _create_player("LandPlayer", sfx_land, 2, -10.0)
 
 	_ambient_player = _create_player("AmbientPlayer", sfx_ambient, 1, ambient_volume_db)
+	_bind_game_settings()
 	if ambient_enabled and _ambient_player.stream != null:
+		_apply_ambient_volume()
+
+
+func _bind_game_settings() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs == null:
+		return
+	if gs.has_signal("settings_changed") and not gs.is_connected("settings_changed", _apply_ambient_volume):
+		gs.connect("settings_changed", _apply_ambient_volume)
+
+
+func _apply_ambient_volume() -> void:
+	if _ambient_player == null or _ambient_player.stream == null:
+		return
+	var rain_mult := 1.0
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs != null:
+		var rv: Variant = gs.get("rain_volume")
+		if rv != null:
+			rain_mult = clampf(float(rv), 0.0, 1.5)
+	if not ambient_enabled or rain_mult <= 0.001:
+		_ambient_player.volume_db = -80.0
+		if _ambient_player.playing:
+			_ambient_player.stop()
+		return
+	_ambient_player.volume_db = ambient_volume_db + linear_to_db(rain_mult)
+	if not _ambient_player.playing:
 		_ambient_player.play()
 
 
 func set_ambient_enabled(enabled: bool) -> void:
 	ambient_enabled = enabled
-	if _ambient_player == null:
-		return
-	if enabled and not _ambient_player.playing:
-		_ambient_player.play()
-	elif not enabled and _ambient_player.playing:
-		_ambient_player.stop()
+	_apply_ambient_volume()
 
 
 func play_pickup() -> void:

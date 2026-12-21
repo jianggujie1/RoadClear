@@ -25,6 +25,14 @@
 [ext_resource type="Shader" path="res://shaders/wet_asphalt.gdshader" id="23_asphalt_sh"]
 [ext_resource type="Shader" path="res://shaders/hazard_glow.gdshader" id="24_hazard_sh"]
 [ext_resource type="Shader" path="res://shaders/beacon_cone.gdshader" id="25_beacon_sh"]
+[ext_resource type="PackedScene" path="res://scenes/debris_pallet.tscn" id="26_pallet"]
+[ext_resource type="PackedScene" path="res://assets/models/crashed_van.glb" id="27_crashed_van"]
+[ext_resource type="PackedScene" path="res://assets/models/light_tower.glb" id="28_light_tower"]
+[ext_resource type="PackedScene" path="res://assets/models/delineator_post.glb" id="29_delineator"]
+[ext_resource type="PackedScene" path="res://assets/models/highway_sign.glb" id="30_highway_sign"]
+[ext_resource type="PackedScene" path="res://assets/models/absorb_bag.glb" id="31_absorb_bag"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="32_pause_menu"]
+[ext_resource type="Script" path="res://scripts/wreck_switcher.gd" id="33_wreck_switcher"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
 sky_top_color = Color(0.022, 0.038, 0.088, 1)
@@ -339,6 +347,41 @@ size = Vector3(2.18, 1.04, 3.86)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_crashed_sedan"]
 size = Vector3(2.04, 1.42, 4.62)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crashed_van"]
+size = Vector3(2.05, 2.34, 4.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_secondary_btn"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.14, 0.19, 0.28, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.62, 0.86, 0.72)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_next_btn"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.76, 0.48, 0.08, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.78, 0.34, 0.92)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="Gradient" id="Gradient_smoke_tex"]
 offsets = PackedFloat32Array(0, 0.35, 0.72, 1)
@@ -908,20 +951,76 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_gantry_beam")
 
-[node name="SignBoard" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 7.35, 0.34)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_sign_board")
+[node name="SignBoard" parent="RoadEnvironment/OuterScenery/OverheadGantry" instance=ExtResource("30_highway_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, 0.34)
 
-[node name="SignStripTop" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 7.72, 0.43)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_sign_strip")
+[node name="Delineators" type="Node3D" parent="RoadEnvironment"]
 
-[node name="SignStripBot" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 7.12, 0.43)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_sign_strip")
+[node name="Delineator_L01" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0.0, -24.0)
+[node name="Delineator_R01" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.0, -24.0)
+[node name="Delineator_L02" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0.0, -16.0)
+[node name="Delineator_R02" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.0, -16.0)
+[node name="Delineator_L03" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0.0, -8.0)
+[node name="Delineator_R03" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.0, -8.0)
+[node name="Delineator_L04" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0.0, 0.0)
+[node name="Delineator_R04" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.0, 0.0)
+[node name="Delineator_L05" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0.0, 8.0)
+[node name="Delineator_R05" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.0, 8.0)
+[node name="Delineator_L06" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0.0, 16.0)
+[node name="Delineator_R06" parent="RoadEnvironment/Delineators" instance=ExtResource("29_delineator")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.55, 0.0, 16.0)
+
+[node name="WorkLightTowers" type="Node3D" parent="RoadEnvironment"]
+
+[node name="LightTowerL" type="Node3D" parent="RoadEnvironment/WorkLightTowers"]
+transform = Transform3D(0.682221, 0, -0.731146, 0, 1, 0, 0.731146, 0, 0.682221, -4.85, 0.0, -5.2)
+
+[node name="Model" parent="RoadEnvironment/WorkLightTowers/LightTowerL" instance=ExtResource("28_light_tower")]
+
+[node name="FloodSpot" type="SpotLight3D" parent="RoadEnvironment/WorkLightTowers/LightTowerL"]
+transform = Transform3D(1, 0, 0, 0, 0.945519, 0.325568, 0, -0.325568, 0.945519, 0, 2.783, -0.04)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 6.8
+spot_range = 19.0
+spot_attenuation = 0.92
+spot_angle = 48.0
+spot_angle_attenuation = 0.68
+
+[node name="LightTowerR" type="Node3D" parent="RoadEnvironment/WorkLightTowers"]
+transform = Transform3D(0.659983, 0, 0.75128, 0, 1, 0, -0.75128, 0, 0.659983, 4.85, 0.0, -2.5)
+
+[node name="Model" parent="RoadEnvironment/WorkLightTowers/LightTowerR" instance=ExtResource("28_light_tower")]
+
+[node name="FloodSpot" type="SpotLight3D" parent="RoadEnvironment/WorkLightTowers/LightTowerR"]
+transform = Transform3D(1, 0, 0, 0, 0.945519, 0.325568, 0, -0.325568, 0.945519, 0, 2.783, -0.04)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 6.8
+spot_range = 19.0
+spot_attenuation = 0.92
+spot_angle = 48.0
+spot_angle_attenuation = 0.68
+
+[node name="AbsorbBagStack" type="Node3D" parent="RoadEnvironment"]
+
+[node name="Bag_01" parent="RoadEnvironment/AbsorbBagStack" instance=ExtResource("31_absorb_bag")]
+transform = Transform3D(0.983844, 0, 0.17903, 0, 1, 0, -0.17903, 0, 0.983844, 5.02, 0.0, 8.85)
+
+[node name="Bag_02" parent="RoadEnvironment/AbsorbBagStack" instance=ExtResource("31_absorb_bag")]
+transform = Transform3D(0.975897, 0, -0.21823, 0, 1, 0, 0.21823, 0, 0.975897, 5.05, 0.0, 9.42)
+
+[node name="Bag_03" parent="RoadEnvironment/AbsorbBagStack" instance=ExtResource("31_absorb_bag")]
+transform = Transform3D(0.900447, 0, 0.434966, 0, 1, 0, -0.434966, 0, 0.900447, 5.03, 0.22, 9.14)
 
 [node name="Pine_01" type="Node3D" parent="RoadEnvironment/OuterScenery"]
 transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -11.2, 0.22, -52.0)
@@ -1688,6 +1787,80 @@ light_color = Color(0.75, 0.98, 0.84, 1)
 light_energy = 2.0
 omni_range = 6.5
 
+[node name="WreckSwitcher" type="Node3D" parent="." node_paths=PackedStringArray("sedan_node", "van_node")]
+script = ExtResource("33_wreck_switcher")
+sedan_node = NodePath("../CrashedSedan")
+van_node = NodePath("../CrashedVan")
+
+[node name="CrashedVan" type="StaticBody3D" parent="."]
+visible = false
+transform = Transform3D(-0.935335, 0, 0.353764, 0, 1, 0, -0.353764, 0, -0.935335, 3.65, 0.0, -14.8)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Model" parent="CrashedVan" instance=ExtResource("27_crashed_van")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrashedVan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
+shape = SubResource("BoxShape3D_crashed_van")
+disabled = true
+
+[node name="EngineSmoke" type="CPUParticles3D" parent="CrashedVan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 1.15, -1.85)
+cast_shadow = 0
+emitting = false
+amount = 28
+lifetime = 3.0
+preprocess = 1.6
+local_coords = false
+mesh = SubResource("QuadMesh_smoke_puff")
+emission_shape = 3
+emission_box_extents = Vector3(0.45, 0.14, 0.38)
+direction = Vector3(0.18, 1, 0.08)
+spread = 22.0
+gravity = Vector3(0.22, 0.42, 0)
+initial_velocity_min = 0.55
+initial_velocity_max = 1.05
+scale_amount_min = 0.75
+scale_amount_max = 2.2
+color_ramp = SubResource("Gradient_smoke_fade")
+
+[node name="IntactHeadlight" type="SpotLight3D" parent="CrashedVan"]
+transform = Transform3D(1, 0, 0, 0, 0.990268, 0.139173, 0, -0.139173, 0.990268, 0.65, 0.88, -2.35)
+visible = false
+light_color = Color(1, 0.94, 0.76, 1)
+light_energy = 4.6
+spot_range = 19.0
+spot_attenuation = 0.95
+spot_angle = 32.0
+spot_angle_attenuation = 0.7
+
+[node name="HazardFlashFront" type="OmniLight3D" parent="CrashedVan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.88, -2.25)
+visible = false
+light_color = Color(1, 0.54, 0.08, 1)
+light_energy = 2.4
+omni_range = 9.0
+omni_attenuation = 1.25
+script = ExtResource("2_warn")
+strobe_mode = 0
+min_energy = 0.05
+max_energy = 3.2
+flash_period = 0.94
+
+[node name="HazardFlashRear" type="OmniLight3D" parent="CrashedVan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 1.02, 2.38)
+visible = false
+light_color = Color(1, 0.32, 0.08, 1)
+light_energy = 2.0
+omni_range = 8.5
+omni_attenuation = 1.25
+script = ExtResource("2_warn")
+strobe_mode = 0
+min_energy = 0.08
+max_energy = 2.8
+flash_period = 0.94
+
 [node name="CrashedSedan" type="StaticBody3D" parent="."]
 transform = Transform3D(-0.935335, 0, 0.353764, 0, 1, 0, -0.353764, 0, -0.935335, 3.65, 0.0, -14.8)
 collision_layer = 1
@@ -1829,6 +2002,12 @@ transform = Transform3D(0.847255, 0, -0.531186, 0, 1, 0, 0.531186, 0, 0.847255, 
 [node name="Triangle_01" parent="DebrisContainer" instance=ExtResource("14_triangle")]
 transform = Transform3D(0.961055, 0, 0.276356, 0, 1, 0, -0.276356, 0, 0.961055, 0.4, 0.22, -4.0)
 
+[node name="Pallet_01" parent="DebrisContainer" instance=ExtResource("26_pallet")]
+transform = Transform3D(0.928665, 0, 0.37092, 0, 1, 0, -0.37092, 0, 0.928665, -1.9, 0.1, -2.8)
+
+[node name="Pallet_02" parent="DebrisContainer" instance=ExtResource("26_pallet")]
+transform = Transform3D(0.913089, 0, -0.40776, 0, 1, 0, 0.40776, 0, 0.913089, 0.95, 0.1, -10.8)
+
 [node name="SpillContainer" type="Node3D" parent="."]
 
 [node name="OilSpill_01" parent="SpillContainer" instance=ExtResource("10_spill")]
@@ -1944,14 +2123,21 @@ layout_mode = 1
 offset_left = 20.0
 offset_top = 18.0
 offset_right = 408.0
-offset_bottom = 136.0
+offset_bottom = 158.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hud_card")
 
 [node name="VBox" type="VBoxContainer" parent="GameHUD/HUDRoot/MissionPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
+
+[node name="ShiftTitleLabel" type="Label" parent="GameHUD/HUDRoot/MissionPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.68, 0.84, 1, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "S-01 · 雨夜追尾"
 
 [node name="PhaseLabel" type="Label" parent="GameHUD/HUDRoot/MissionPanel/VBox"]
 layout_mode = 2
@@ -1997,9 +2183,9 @@ text = "耗时 00:00"
 visible = false
 layout_mode = 1
 offset_left = 24.0
-offset_top = 166.0
+offset_top = 190.0
 offset_right = 260.0
-offset_bottom = 198.0
+offset_bottom = 222.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.48, 0.96, 0.74, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
@@ -2144,13 +2330,36 @@ theme_override_font_sizes/font_size = 18
 text = "清障完成: 18 / 18"
 horizontal_alignment = 1
 
-[node name="RestartButton" type="Button" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 48)
+[node name="ButtonRow" type="HBoxContainer" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
 layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RestartButton" type="Button" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_restart_btn")
 text = "再次出警 [R]"
+
+[node name="NextShiftButton" type="Button" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_next_btn")
+text = "下一班次 →"
+
+[node name="TitleButton" type="Button" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer/ButtonRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_secondary_btn")
+text = "返回大厅"
 
 [node name="CompleteLabel" type="Label" parent="GameHUD/HUDRoot"]
 visible = false
@@ -2175,7 +2384,7 @@ text = "路段已畅通！"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="GameManager" type="Node" parent="." node_paths=PackedStringArray("collection_zone", "debris_container", "spill_container", "cone_slot_container", "traffic_spawner", "progress_label", "roadblock_label", "warning_label", "damage_flash", "complete_label", "settlement_panel", "settlement_details_label", "restart_button", "timer_label", "combo_label", "dispatch_label", "phase_label", "flare_label", "safety_badge_label", "grade_label", "player_node")]
+[node name="GameManager" type="Node" parent="." node_paths=PackedStringArray("collection_zone", "debris_container", "spill_container", "cone_slot_container", "traffic_spawner", "progress_label", "roadblock_label", "warning_label", "damage_flash", "complete_label", "settlement_panel", "settlement_details_label", "restart_button", "timer_label", "combo_label", "dispatch_label", "phase_label", "flare_label", "safety_badge_label", "grade_label", "player_node", "next_shift_button", "title_button", "shift_title_label", "world_environment", "rain_particles")]
 script = ExtResource("1_gm")
 collection_zone = NodePath("../UtilityTruck/CollectionZone")
 debris_container = NodePath("../DebrisContainer")
@@ -2189,7 +2398,7 @@ damage_flash = NodePath("../GameHUD/HUDRoot/DamageFlash")
 complete_label = NodePath("../GameHUD/HUDRoot/CompleteLabel")
 settlement_panel = NodePath("../GameHUD/HUDRoot/SettlementPanel")
 settlement_details_label = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/DetailsLabel")
-restart_button = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/RestartButton")
+restart_button = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/ButtonRow/RestartButton")
 timer_label = NodePath("../GameHUD/HUDRoot/MissionPanel/VBox/MetaRow/TimerLabel")
 combo_label = NodePath("../GameHUD/HUDRoot/ComboLabel")
 dispatch_label = NodePath("../GameHUD/HUDRoot/DispatchPanel/DispatchLabel")
@@ -2198,6 +2407,13 @@ flare_label = NodePath("../GameHUD/HUDRoot/MissionPanel/VBox/MetaRow/FlareLabel"
 safety_badge_label = NodePath("../GameHUD/HUDRoot/StatusPanel/VBox/SafetyBadgeLabel")
 grade_label = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/HeaderRow/GradeLabel")
 player_node = NodePath("../Player")
+next_shift_button = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/ButtonRow/NextShiftButton")
+title_button = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/ButtonRow/TitleButton")
+shift_title_label = NodePath("../GameHUD/HUDRoot/MissionPanel/VBox/ShiftTitleLabel")
+world_environment = NodePath("../WorldEnvironment")
+rain_particles = NodePath("../Player/RainParticles")
+
+[node name="PauseMenu" parent="." instance=ExtResource("32_pause_menu")]
 
 [node name="SfxController" type="Node" parent="."]
 script = ExtResource("9_sfx")

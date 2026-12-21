@@ -1,0 +1,85 @@
+# Portable folding tripod work-site LED floodlight tower
+# ~0.95m tripod footprint diameter, ~2.85m tall Z (glTF Y).
+# Twin angled LED floodlight heads face Sculta +Y (glTF -Z), tilted downward ~14 deg.
+
+# --- 3 Folding Tripod Legs (120 deg apart) reaching Z=0 ---
+# Leg pivot on mast at (r=0.04, z=0.86), foot pad at (r=0.45, z=0.014) -> len ~0.94m, tilt ~25.8 deg
+def make_leg(deg) = (
+    box(0.036, 0.036, 0.96)
+    | rot(0, -25.5, 0)
+    | move(0.245, 0, 0.445)
+    | rot(0, 0, deg)
+)
+def make_brace(deg) = (
+    box(0.022, 0.022, 0.30)
+    | rot(0, 62, 0)
+    | move(0.16, 0, 0.34)
+    | rot(0, 0, deg)
+)
+def make_foot(deg) = (
+    cyl(0.052, 0.026, segs=8, z0=0.0)
+    | move(0.452, 0, 0)
+    | rot(0, 0, deg)
+)
+
+# --- Yellow Telescopic Steel Mast (3 sections) ---
+_mast_1 = cyl(0.034, 0.98, segs=12, z0=0.22)
+_mast_2 = cyl(0.027, 0.88, segs=12, z0=1.18)
+_mast_3 = cyl(0.021, 0.66, segs=12, z0=2.04)
+_crossbar = box(0.76, 0.052, 0.052, at=(0, 0, 2.66))
+_top_cap = box(0.088, 0.088, 0.060, at=(0, 0, 2.66))
+
+yellow_frame = union([
+    make_leg(0), make_leg(120), make_leg(240),
+    _mast_1, _mast_2, _mast_3, _crossbar, _top_cap
+]) | mat("tower_yellow", color=(0.95, 0.68, 0.06), metallic=0.38, roughness=0.36)
+
+# Black collars, sliding tripod hubs, rubber feet, lower brace struts, battery pack & coiled cable
+_hub_upper = cyl(0.056, 0.082, segs=12, z0=0.82)
+_hub_lower = cyl(0.058, 0.072, segs=12, z0=0.24)
+_lock_1 = cyl(0.044, 0.064, segs=12, z0=1.15)
+_lock_2 = cyl(0.036, 0.056, segs=12, z0=2.01)
+_knob_1 = cyl(0.018, 0.052, segs=8, axis=x, at=(0.046, 0, 1.182))
+_knob_2 = cyl(0.016, 0.046, segs=8, axis=x, at=(0.038, 0, 2.038))
+_braces = [make_brace(0), make_brace(120), make_brace(240)]
+_feet = [make_foot(0), make_foot(120), make_foot(240)]
+
+# Rugged portable battery pack strapped on lower mast facing -Y (rear) + coiled power cable
+_battery = box(0.24, 0.16, 0.22, at=(0, -0.105, 0.42))
+  | bevel(sharp, 0.012, segs=1)
+_cable_coil = torus(0.095, 0.014, segs=14, rings=6)
+  | rot(90, 0, 0)
+  | move(0.11, -0.05, 0.64)
+
+hardware_black = union([
+    _hub_upper, _hub_lower, _lock_1, _lock_2, _knob_1, _knob_2, _battery, _cable_coil
+] + _braces + _feet)
+  | mat("tower_black", color=(0.12, 0.13, 0.145), metallic=0.35, roughness=0.68)
+
+# --- Twin Angled Rectangular LED Floodlight Heads (facing Sculta +Y / glTF -Z, tilted down 14 deg) ---
+def make_yoke(ox) = union([
+    box(0.022, 0.042, 0.16, at=(ox - 0.165, 0, 2.755)),
+    box(0.022, 0.042, 0.16, at=(ox + 0.165, 0, 2.755)),
+    box(0.352, 0.046, 0.022, at=(ox, 0, 2.685))
+])
+yokes = union([make_yoke(-0.24), make_yoke(0.24)])
+  | mat("yoke_steel", color=(0.24, 0.26, 0.29), metallic=0.82, roughness=0.38)
+
+def make_head(ox) = (
+    box(0.30, 0.088, 0.21)
+    | bevel(sharp, 0.014, segs=1)
+    | cut(box(0.256, 0.036, 0.166, at=(0, 0.040, 0)))
+    | add([box(0.014, 0.026, 0.165, at=(-0.10 + i * 0.05, -0.046, 0)) for i in range(5)])
+    | rot(-14, 0, 0)
+    | move(ox, 0.00, 2.79)
+)
+flood_housings = union([make_head(-0.24), make_head(0.24)])
+  | mat("flood_housing", color=(0.14, 0.15, 0.17), metallic=0.78, roughness=0.40)
+
+def make_lens(ox) = (
+    box(0.252, 0.020, 0.162)
+    | rot(-14, 0, 0)
+    | move(ox, 0.026, 2.783)
+)
+led_lenses = union([make_lens(-0.24), make_lens(0.24)])
+  | mat("flood_led", color=(1.0, 0.94, 0.80), metallic=0.0, roughness=0.10, emissive=(1.0, 0.92, 0.72), emissive_strength=3.8)

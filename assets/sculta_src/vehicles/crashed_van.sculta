@@ -1,0 +1,191 @@
+# RoadClear - Crashed Commercial Cargo Van (Wave 2 Hero Wreck)
+# Sculta coords: Z-up, +Y = FRONT (exports to glTF -Z), Z=0 = GROUND
+# Target: ~5.0m long, ~2.05m wide, ~2.35m tall, off-white fleet body + amber stripe
+
+def make_tire(r=0.38, w=0.24, segs=14) = revolve([(r * 0.56, -w * 0.44), (r * 0.88, -w * 0.50), (r * 1.00, -w * 0.34), (r * 1.00, w * 0.34), (r * 0.88, w * 0.50), (r * 0.56, w * 0.44), (r * 0.56, -w * 0.44)], segs=segs) | rot(0, 90, 0)
+
+def make_rim(r=0.22, w=0.19, segs=12) = revolve([(0.0, -w * 0.34), (r * 0.36, -w * 0.34), (r * 0.44, -w * 0.20), (r * 0.88, -w * 0.25), (r * 1.02, -w * 0.45), (r * 1.02, w * 0.45), (r * 0.88, w * 0.25), (r * 0.44, w * 0.20), (r * 0.36, w * 0.46), (0.0, w * 0.46)], segs=segs) | rot(0, 90, 0)
+
+def side_extrude(pts, w) = extrude2d(pts, -w * 0.5, w * 0.5) | rot(90, 0, 90)
+
+# --- Main Van Body Shell (with hollow rear cargo opening + front-left crush bay) ---
+_van_prof = [
+  (-2.38, 0.38),
+  ( 2.26, 0.38),
+  ( 2.40, 0.48),
+  ( 2.44, 0.96),
+  ( 2.34, 1.16),
+  ( 1.82, 1.28),
+  ( 1.24, 2.02),
+  ( 0.98, 2.12),
+  (-2.22, 2.12),
+  (-2.38, 1.98)
+]
+_wcuts = [
+  cyl(0.45, 2.50, segs=14, axis=x, at=(0,  1.52, 0.38)),
+  cyl(0.45, 2.50, segs=14, axis=x, at=(0, -1.48, 0.38))
+]
+# Recessed rear cargo interior cavity so the ajar left rear door reveals dark depth!
+_cargo_cavity = box(1.66, 1.10, 1.48, at=(0, -1.96, 1.26))
+# Crumpled front-left corner cut
+_crush_fl = box(0.92, 0.72, 0.72) | rot(-8, 14, -18) | move(-0.68, 2.34, 0.90)
+
+body_shell = side_extrude(_van_prof, 1.96)
+  | cut(_wcuts + [_cargo_cavity, _crush_fl])
+  | bevel(sharp, 0.032, segs=1)
+  | mat("fleet_white", color=(0.89, 0.90, 0.91), metallic=0.18, roughness=0.34)
+  | smooth(angle=34)
+
+# Dark interior floor/wall liner inside the ajar cargo bay
+cargo_interior = box(1.62, 0.08, 1.44, at=(0, -1.42, 1.26)) | mat("cargo_dark", color=(0.09, 0.10, 0.12), metallic=0.25, roughness=0.80)
+
+# Peeking spilled cargo crate inside doorway (storytelling!)
+peeking_crate = box(0.54, 0.44, 0.42) | rot(8, -14, 24) | move(-0.36, -2.02, 0.76) | mat("crate_wood", color=(0.64, 0.47, 0.28), metallic=0.0, roughness=0.82)
+
+# Rear cargo doors: right door closed, left door swung open ~42 deg outward!
+rear_door_r = union([
+  box(0.84, 0.08, 1.48, at=(0.43, -2.37, 1.26)),
+  box(0.06, 0.05, 0.22, at=(0.09, -2.43, 1.18))
+]) | mat("fleet_white", color=(0.89, 0.90, 0.91), metallic=0.18, roughness=0.34)
+
+# Hinge at (-0.88, -2.38), swing -52 deg around Z so outer edge opens OUTWARD (-Y / -X) revealing cargo bay!
+rear_door_l_open = union([
+  box(0.84, 0.08, 1.48) | move(0.42, 0, 0) | rot(0, 0, -52) | move(-0.88, -2.38, 1.26),
+  box(0.56, 0.10, 0.44) | move(0.42, 0, 0) | rot(0, 0, -52) | move(-0.88, -2.38, 1.56)
+]) | mat("fleet_white", color=(0.89, 0.90, 0.91), metallic=0.18, roughness=0.34)
+
+# Small dark window inserts on both rear cargo doors
+rear_door_win_r = box(0.54, 0.06, 0.44, at=(0.44, -2.415, 1.56)) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+rear_door_win_l = box(0.54, 0.06, 0.44) | move(0.42, -0.045, 0) | rot(0, 0, -52) | move(-0.88, -2.38, 1.56) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+
+# Exposed crumpled dark steel & primer scrape on front-left impact zone
+damage_metal = union([
+  box(0.48, 0.62, 0.34) | rot(10, -14, 18) | move(-0.62, 2.08, 0.86),
+  box(0.24, 0.50, 0.22) | rot(-6, 16, -24) | move(-0.88, 2.02, 0.72),
+  # Crumpled front hood panel popped slightly askew
+  box(1.56, 0.56, 0.06) | rot(-14, 6, -5) | move(0.02, 2.06, 1.29),
+  # Exposed radiator core
+  box(0.96, 0.12, 0.36) | rot(6, -10, -12) | move(0.06, 2.34, 0.78)
+]) | mat("damaged_metal", color=(0.24, 0.25, 0.28), metallic=0.68, roughness=0.58)
+
+# Lower charcoal cladding, rockers, wheel arch trim, side sliding door track & rear step bumper
+cladding = union([
+  # Side lower cladding panels
+  box(0.08, 2.06, 0.28, at=(-0.97, 0.02, 0.52)),
+  box(0.08, 2.06, 0.28, at=( 0.97, 0.02, 0.52)),
+  box(0.08, 0.42, 0.28, at=(-0.97, -2.14, 0.52)),
+  box(0.08, 0.42, 0.28, at=( 0.97, -2.14, 0.52)),
+  # Rear step bumper (intact!)
+  box(2.04, 0.26, 0.24, at=(0, -2.42, 0.38)) | bevel(sharp, 0.03, segs=1),
+  # Sliding side door recessed track rail on right (+X) & subtle vertical door seam
+  box(0.05, 1.62, 0.05, at=(0.995, -0.58, 1.12)),
+  box(0.03, 0.04, 1.48, at=(0.99,  0.34, 1.18)),
+  box(0.03, 0.04, 1.48, at=(0.99, -0.96, 1.18)),
+  # Left-side panel seam
+  box(0.03, 0.04, 1.48, at=(-0.99,  0.34, 1.18)),
+  box(0.03, 0.04, 1.48, at=(-0.99, -0.96, 1.18)),
+  # Twisted crumpled front bumper
+  box(1.94, 0.28, 0.32) | rot(7, -8, -10) | move(0.08, 2.40, 0.48),
+  # Loose lower valence piece
+  box(0.76, 0.16, 0.12) | rot(16, 14, -22) | move(-0.52, 2.46, 0.26),
+  # Rear bumper door stop hinges
+  box(0.07, 0.06, 0.12, at=(0.86, -2.41, 0.72)),
+  box(0.07, 0.06, 0.12, at=(0.86, -2.41, 1.72))
+]) | mat("charcoal_cladding", color=(0.11, 0.12, 0.14), metallic=0.18, roughness=0.68)
+
+# Amber fleet conspicuity stripe along both sides (front-left slightly scuffed/shorter)
+amber_stripe = union([
+  box(0.035, 3.22, 0.14, at=( 0.995, -0.56, 0.96)),
+  box(0.035, 2.94, 0.14, at=(-0.995, -0.70, 0.96)),
+  box(0.035, 0.38, 0.14) | rot(0, -12, 0) | move(-0.995, 1.02, 0.94)
+]) | mat("safety_amber", color=(0.94, 0.60, 0.07), metallic=0.16, roughness=0.38)
+
+# Dented/bent steel roof ladder rack (total top ~2.34m!)
+roof_rack = union([
+  # Right rail (intact)
+  box(0.06, 2.92, 0.06, at=( 0.76, -0.68, 2.29)),
+  # Left rail (bent rear intact + front drooping from impact!)
+  box(0.06, 2.10, 0.06, at=(-0.76, -1.09, 2.29)),
+  box(0.06, 0.92, 0.06) | rot(-14, 0, -6) | move(-0.78, 0.36, 2.20),
+  # 3 crossbars (front crossbar tilted!)
+  box(1.62, 0.08, 0.05) | rot(0, -7, 0) | move(0, 0.56, 2.25),
+  box(1.62, 0.08, 0.05, at=(0, -0.68, 2.31)),
+  box(1.62, 0.08, 0.05, at=(0, -1.96, 2.31)),
+  # Stanchion feet (6)
+  box(0.06, 0.10, 0.18, at=( 0.76,  0.56, 2.20)),
+  box(0.06, 0.10, 0.18, at=( 0.76, -0.68, 2.20)),
+  box(0.06, 0.10, 0.18, at=( 0.76, -1.96, 2.20)),
+  box(0.06, 0.10, 0.18, at=(-0.76, -0.68, 2.20)),
+  box(0.06, 0.10, 0.18, at=(-0.76, -1.96, 2.20)),
+  box(0.06, 0.10, 0.14) | rot(0, -18, 0) | move(-0.76, 0.56, 2.15)
+]) | mat("dark_steel", color=(0.18, 0.20, 0.23), metallic=0.72, roughness=0.44)
+
+# --- Wheels (3 intact + crooked front-left, ALL flush at Z=0.000!) ---
+_wt = make_tire(0.38, 0.24, segs=14)
+_wr = make_rim(0.22, 0.19, segs=12)
+
+tires_intact = union([
+  _wt | move( 0.88,  1.52, 0.38),
+  _wt | move(-0.88, -1.48, 0.38),
+  _wt | move( 0.88, -1.48, 0.38)
+]) | mat("rubber_tire", color=(0.07, 0.07, 0.08), metallic=0.0, roughness=0.88) | smooth(angle=45)
+
+rims_intact = union([
+  _wr | move( 0.88,  1.52, 0.38),
+  _wr | move(-0.88, -1.48, 0.38),
+  _wr | move( 0.88, -1.48, 0.38)
+]) | mat("steel_rim", color=(0.74, 0.77, 0.81), metallic=0.85, roughness=0.26) | smooth(angle=38)
+
+# Crooked front-left wheel (cambered 13 deg + toe-in -24 deg, raised by delta so min Z = 0.000)
+tire_fl_crooked = _wt | rot(0, 13, -24) | move(-0.86, 1.46, 0.389) | mat("rubber_tire", color=(0.07, 0.07, 0.08), metallic=0.0, roughness=0.88) | smooth(angle=45)
+rim_fl_crooked = _wr | rot(0, 13, -24) | move(-0.86, 1.46, 0.389) | mat("steel_rim", color=(0.74, 0.77, 0.81), metallic=0.85, roughness=0.26) | smooth(angle=38)
+
+# --- Glass (raked windshield + cab side windows + crack streak) ---
+windshield = box(1.74, 0.06, 0.86) | rot(38.0, 0, 0) | move(0, 1.56, 1.66) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+
+ws_crack = union([
+  box(0.025, 0.02, 0.36) | rot(38.0, 20, 24) | move(-0.42, 1.64, 1.58),
+  box(0.020, 0.02, 0.26) | rot(38.0, -24, -18) | move(-0.34, 1.65, 1.56)
+]) | mat("glass_crack", color=(0.74, 0.84, 0.90), metallic=0.1, roughness=0.15)
+
+_sw = [(0.52, 1.32), (1.66, 1.30), (1.18, 1.98), (0.52, 1.98)]
+side_windows = union([
+  side_extrude(_sw, 0.06) | move(-0.975, 0, 0),
+  side_extrude(_sw, 0.06) | move( 0.975, 0, 0)
+]) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+
+# --- Side Mirrors (left crooked!) & Door Handles ---
+side_mirrors = union([
+  box(0.16, 0.14, 0.28) | rot(16, -12, -24) | move(-1.05, 1.46, 1.48),
+  box(0.16, 0.14, 0.28) | move( 1.06, 1.48, 1.52)
+]) | mat("charcoal_cladding", color=(0.11, 0.12, 0.14), metallic=0.18, roughness=0.68)
+
+door_handles = union([
+  box(0.04, 0.16, 0.05, at=(-1.00, 0.56, 1.12)),
+  box(0.04, 0.16, 0.05, at=( 1.00, 0.56, 1.12)),
+  box(0.04, 0.16, 0.05, at=( 1.00, 0.14, 1.12))
+]) | mat("charcoal_cladding", color=(0.11, 0.12, 0.14), metallic=0.18, roughness=0.68)
+
+# --- Lights (all cleanly proud & non-overlapping with dark bezels — ZERO z-fighting!) ---
+light_bezels = union([
+  box(0.54, 0.05, 0.20, at=( 0.68,  2.445, 0.94)),
+  box(0.16, 0.05, 0.56, at=(-0.92, -2.395, 0.84)),
+  box(0.16, 0.05, 0.56, at=( 0.92, -2.395, 0.84))
+]) | mat("charcoal_cladding", color=(0.11, 0.12, 0.14), metallic=0.18, roughness=0.68)
+
+# Intact right headlight + shattered left socket
+headlight_r = box(0.30, 0.05, 0.15) | move(0.59, 2.48, 0.94) | mat("headlight_emissive", color=(0.98, 0.96, 0.88), metallic=0.1, roughness=0.10, emissive=(1.0, 0.95, 0.84), emissive_strength=2.2)
+headlight_l_broken = box(0.28, 0.10, 0.14) | rot(12, 18, 22) | move(-0.68, 2.38, 0.82) | mat("charcoal_cladding", color=(0.11, 0.12, 0.14), metallic=0.18, roughness=0.68)
+
+# Rear vertical taillights placed cleanly outside body shell & bezels
+taillights = union([
+  box(0.11, 0.045, 0.34, at=(-0.92, -2.425, 0.92)),
+  box(0.11, 0.045, 0.34, at=( 0.92, -2.425, 0.92))
+]) | mat("taillight_emissive", color=(0.86, 0.08, 0.08), metallic=0.1, roughness=0.18, emissive=(1.0, 0.12, 0.08), emissive_strength=2.1)
+
+# Amber hazard markers (distinct X/Z from taillights & headlights, cleanly proud!)
+hazard_amber = union([
+  box(0.11, 0.045, 0.12, at=(-0.92, -2.425, 0.66)),
+  box(0.11, 0.045, 0.12, at=( 0.92, -2.425, 0.66)),
+  box(0.12, 0.05,  0.14, at=( 0.86,  2.48,   0.94))
+]) | mat("amber_emissive", color=(0.98, 0.60, 0.06), metallic=0.1, roughness=0.16, emissive=(1.0, 0.56, 0.04), emissive_strength=2.5)

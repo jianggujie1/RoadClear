@@ -1,0 +1,49 @@
+# Plump industrial spill-absorbent sandbag / granular sack
+# ~0.52m X, ~0.22m Z (glTF Y), ~0.34m Y (glTF Z). Base flush at Z=0, centered X/Y.
+# Smooth lofted pillow body with flattened resting bottom, pinched sewn ends, safety-yellow hazard band.
+
+# Note: after rot(0, 90, 0), loft local X -> world -Z (HEIGHT), local Y -> world Y (WIDTH), local Z -> world X (LENGTH)!
+def bag_ring(h_half, w_half, h_off=0.0, n=12) = [
+    (h_off + h_half * cos(2 * pi * i / n), w_half * sin(2 * pi * i / n))
+    for i in range(n)
+]
+
+_bag_raw = loft([
+    (-0.260, bag_ring(0.016, 0.145, 0.00, 12)),
+    (-0.215, bag_ring(0.068, 0.165, 0.00, 12)),
+    (-0.120, bag_ring(0.104, 0.174, 0.00, 12)),
+    ( 0.000, bag_ring(0.112, 0.172, 0.00, 12)),
+    ( 0.120, bag_ring(0.104, 0.174, 0.00, 12)),
+    ( 0.215, bag_ring(0.068, 0.165, 0.00, 12)),
+    ( 0.260, bag_ring(0.016, 0.145, 0.00, 12))
+], segs=12)
+  | rot(0, 90, 0)
+  | align_z0(0.0)
+
+# Trim pinched sewn end hems flat and crisp on both X ends at bag mid-height (Z=0.112)
+_sewn_ends = union([
+    box(0.032, 0.296, 0.034, at=(-0.252, 0, 0.112)),
+    box(0.032, 0.296, 0.034, at=( 0.252, 0, 0.112))
+])
+
+sack_body = _bag_raw
+  | mat("woven_sack", color=(0.86, 0.80, 0.64), metallic=0.0, roughness=0.92)
+
+sewn_hems = _sewn_ends
+  | mat("sack_seam", color=(0.72, 0.66, 0.50), metallic=0.0, roughness=0.95)
+
+# Safety-yellow/orange hazard absorbent label band wrapping cleanly around middle waist
+_band_raw = loft([
+    (-0.072, bag_ring(0.115, 0.176, 0.00, 12)),
+    ( 0.000, bag_ring(0.118, 0.178, 0.00, 12)),
+    ( 0.072, bag_ring(0.115, 0.176, 0.00, 12))
+], segs=12)
+  | rot(0, 90, 0)
+  | align_z0(0.0)
+
+hazard_band = _band_raw
+  | mat("sack_hazard_yellow", color=(0.94, 0.66, 0.08), metallic=0.0, roughness=0.72)
+
+# Dark stencil warning bar on top face of hazard band
+stencil_bar = box(0.090, 0.18, 0.014, at=(0, 0, 0.230))
+  | mat("sack_ink", color=(0.14, 0.15, 0.17), metallic=0.0, roughness=0.80)

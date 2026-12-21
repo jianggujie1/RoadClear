@@ -1,0 +1,57 @@
+# Standard slatted wooden shipping pallet (~1.20m X, ~0.145m Z -> glTF Y, ~0.85m Y -> glTF Z)
+# Base flush at Z=0, centered X/Y. Includes 1 slightly cracked/shifted outer deck board for accident character!
+
+L = 1.20
+W = 0.85
+
+# 3 bottom deck boards running along X, flush at Z=0 (thickness 0.022)
+_bot_boards = [
+    box(L, 0.12, 0.022, z0=0.0, at=(0, y, 0))
+    for y in [-0.365, 0.0, 0.365]
+]
+
+# 9 solid hardwood spacer blocks between bottom and top decks (authentic Euro-pallet 4-way forklift entry!)
+_blocks = [
+    box(0.14, 0.12, 0.101, z0=0.022, at=(x, y, 0))
+    for (x, y) in [
+        (-0.53, -0.365), (0.0, -0.365), (0.53, -0.365),
+        (-0.53,  0.000), (0.0,  0.000), (0.53,  0.000),
+        (-0.53,  0.365), (0.0,  0.365), (0.53,  0.365)
+    ]
+]
+
+# 3 cross stringer boards sitting on top of the blocks (running along Y, thickness 0.022 -> Z=0.123)
+_stringers = [
+    box(0.135, W, 0.022, z0=0.101, at=(x, 0, 0))
+    for x in [-0.53, 0.0, 0.53]
+]
+
+pallet_base = union(_bot_boards + _blocks)
+  | mat("pallet_wood_dark", color=(0.50, 0.35, 0.19), metallic=0.0, roughness=0.88)
+
+# Top deck slats (6 intact boards + 1 cracked/skewed outer plank!)
+_top_boards = [
+    box(L, 0.098, 0.022, z0=0.123, at=(0, -0.376 + i * 0.125, 0))
+    for i in range(6)
+]
+_loose_board_a = box(0.76, 0.098, 0.022)
+  | rot(0, -1.8, 3.2)
+  | move(-0.20, 0.374, 0.140)
+_loose_board_b = box(0.42, 0.096, 0.022)
+  | rot(1.5, 2.2, -5.0)
+  | move(0.39, 0.368, 0.132)
+
+top_slats = union(_stringers + _top_boards + [_loose_board_a, _loose_board_b])
+  | mat("pallet_wood", color=(0.64, 0.46, 0.25), metallic=0.0, roughness=0.82)
+
+# Subtle dark iron nail-head dots along top deck board intersections
+_nails = [
+    cyl(0.006, 0.006, segs=6, z0=0.143, at=(x, y, 0))
+    for (x, y) in [
+        (-0.53, -0.376), (0.0, -0.376), (0.53, -0.376),
+        (-0.53, -0.126), (0.0, -0.126), (0.53, -0.126),
+        (-0.53,  0.124), (0.0,  0.124), (0.53,  0.124)
+    ]
+]
+nails = union(_nails)
+  | mat("pallet_nail", color=(0.20, 0.20, 0.22), metallic=0.85, roughness=0.45)

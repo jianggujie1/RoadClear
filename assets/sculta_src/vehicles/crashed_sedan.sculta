@@ -69,8 +69,8 @@ front_bumper_wrecked = union([
   box(0.76, 0.18, 0.10) | rot(14, 12, -24) | move(-0.46, 2.08, 0.20)
 ]) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
 
-# Hanging detached front grille piece
-grille_wrecked = box(0.84, 0.08, 0.22) | rot(12, -14, -12) | move(0.06, 2.04, 0.58) | mat("chrome_trim", color=(0.74, 0.77, 0.81), metallic=0.88, roughness=0.28)
+# Hanging detached front grille piece (clearly forward & separated from right headlight)
+grille_wrecked = box(0.72, 0.08, 0.22) | rot(12, -14, -12) | move(-0.04, 2.08, 0.56) | mat("chrome_trim", color=(0.74, 0.77, 0.81), metallic=0.88, roughness=0.28)
 
 # Intact rear bumper + lower diffuser + exhaust tip
 rear_bumper = box(1.82, 0.26, 0.30, at=(0, -2.14, 0.36)) | bevel(sharp, 0.04, segs=1) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
@@ -134,18 +134,26 @@ rockers = union([
   box(0.10, 1.72, 0.08, at=( 0.85, 0, 0.27))
 ]) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
 
-# --- Lights (intact right headlight, shattered dark left socket, glowing intact red taillights + hazard amber) ---
-headlight_r = box(0.32, 0.10, 0.12) | rot(0, 0, -8) | move(0.62, 1.94, 0.69) | mat("headlight_emissive", color=(0.98, 0.96, 0.88), metallic=0.1, roughness=0.12, emissive=(1.0, 0.94, 0.82), emissive_strength=1.9)
-headlight_l_broken = box(0.28, 0.10, 0.12) | rot(10, 16, 20) | move(-0.66, 1.88, 0.62) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
+# --- Lights (all cleanly proud of body shell — zero coplanar z-fighting!) ---
+# Dark recessed housing bezels so lenses pop sharply at night
+light_bezels = union([
+  box(0.44, 0.05, 0.16, at=(-0.59, -2.195, 0.74)),
+  box(0.44, 0.05, 0.16, at=( 0.59, -2.195, 0.74)),
+  box(0.46, 0.05, 0.15, at=( 0.62,  1.995, 0.69))
+]) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
 
+headlight_r = box(0.28, 0.05, 0.11, at=(0.55, 2.025, 0.69)) | mat("headlight_emissive", color=(0.98, 0.96, 0.88), metallic=0.1, roughness=0.12, emissive=(1.0, 0.94, 0.82), emissive_strength=2.0)
+headlight_l_broken = box(0.28, 0.10, 0.12) | rot(10, 16, 20) | move(-0.66, 1.94, 0.62) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
+
+# Rear taillights & hazard amber cleanly separated in X and proud in -Y (body ends at Y=-2.18)
 rear_taillights = union([
-  box(0.38, 0.08, 0.13, at=(-0.60, -2.14, 0.74)),
-  box(0.38, 0.08, 0.13, at=( 0.60, -2.14, 0.74)),
-  box(0.22, 0.06, 0.04, at=(0, -1.42, 0.96))
-]) | mat("taillight_emissive", color=(0.86, 0.08, 0.08), metallic=0.1, roughness=0.18, emissive=(1.0, 0.12, 0.08), emissive_strength=2.0)
+  box(0.29, 0.045, 0.115, at=(-0.525, -2.225, 0.74)),
+  box(0.29, 0.045, 0.115, at=( 0.525, -2.225, 0.74)),
+  box(0.24, 0.06, 0.045, at=(0, -1.48, 0.975))
+]) | mat("taillight_emissive", color=(0.86, 0.08, 0.08), metallic=0.1, roughness=0.18, emissive=(1.0, 0.12, 0.08), emissive_strength=2.1)
 
 hazard_amber = union([
-  box(0.14, 0.06, 0.06, at=(-0.78, -2.14, 0.74)),
-  box(0.14, 0.06, 0.06, at=( 0.78, -2.14, 0.74)),
-  box(0.14, 0.07, 0.06, at=( 0.79,  1.92, 0.69))
+  box(0.11, 0.045, 0.115, at=(-0.745, -2.225, 0.74)),
+  box(0.11, 0.045, 0.115, at=( 0.745, -2.225, 0.74)),
+  box(0.12, 0.05,  0.11,  at=( 0.77,   2.025, 0.69))
 ]) | mat("amber_emissive", color=(0.98, 0.60, 0.06), metallic=0.1, roughness=0.16, emissive=(1.0, 0.56, 0.04), emissive_strength=2.4)

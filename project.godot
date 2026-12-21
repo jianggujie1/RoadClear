@@ -12,8 +12,12 @@ config_version=5
 
 config/name="RoadClear"
 config/description="First-person nighttime traffic accident scene cleanup MVP"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+GameSettings="*res://scripts/game_settings.gd"
 
 [display]
 

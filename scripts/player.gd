@@ -196,6 +196,7 @@ func _ready() -> void:
 	touch_hud.visible = _touch_enabled
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _touch_enabled else Input.MOUSE_MODE_CAPTURED
 	prompt_label.visible = false
+	_bind_game_settings()
 
 	interact_button.pressed.connect(_on_touch_interact_pressed)
 	flashlight_button.pressed.connect(_toggle_flashlight)
@@ -505,6 +506,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if key_event.pressed and not key_event.echo:
 			match key_event.physical_keycode:
 				KEY_ESCAPE:
+					if get_tree().get_nodes_in_group("pause_menu").size() > 0:
+						return
 					if not _touch_enabled:
 						Input.mouse_mode = (
 							Input.MOUSE_MODE_VISIBLE
@@ -548,6 +551,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			if mouse_btn.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 				_on_primary_released()
+
+
+func _bind_game_settings() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs == null:
+		return
+	_apply_game_settings()
+	if gs.has_signal("settings_changed") and not gs.is_connected("settings_changed", _apply_game_settings):
+		gs.connect("settings_changed", _apply_game_settings)
+
+
+func _apply_game_settings() -> void:
+	var gs := get_node_or_null("/root/GameSettings")
+	if gs == null:
+		return
+	var sens: Variant = gs.get("mouse_sensitivity")
+	if sens != null:
+		mouse_sensitivity = clampf(float(sens), 0.0005, 0.01)
 
 
 func _apply_look_delta(relative: Vector2, sensitivity: float) -> void:
