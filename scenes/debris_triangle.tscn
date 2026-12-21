@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/debris_item.gd" id="1_debris"]
+[ext_resource type="PackedScene" path="res://assets/models/warning_triangle.glb" id="2_triangle_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_triangle"]
+size = Vector3(0.436, 0.417, 0.296)
+
+[node name="DebrisTriangle" type="RigidBody3D"]
+collision_layer = 4
+collision_mask = 7
+mass = 1.8
+continuous_cd = true
+linear_damp = 0.34
+angular_damp = 0.65
+script = ExtResource("1_debris")
+debris_type = 3
+item_category = 5
+weight_class = 0
+display_name = "警示三脚架"
+score_value = 65
+material_sfx = "plastic"
+counts_for_cleanup = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_triangle")
+
+[node name="Model" parent="." instance=ExtResource("2_triangle_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2085, 0)

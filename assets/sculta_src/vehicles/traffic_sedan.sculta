@@ -1,0 +1,112 @@
+# RoadClear - Clean Modern Commuter Sedan
+# Sculta coords: Z-up, +Y = FRONT (exports to glTF -Z), Z=0 = GROUND
+# Target: ~4.4m long, ~1.80m wide, ~1.42m tall, silver-white metallic
+
+def make_tire(r=0.33, w=0.22, segs=14) = revolve([(r * 0.58, -w * 0.44), (r * 0.88, -w * 0.50), (r * 1.00, -w * 0.34), (r * 1.00, w * 0.34), (r * 0.88, w * 0.50), (r * 0.58, w * 0.44), (r * 0.58, -w * 0.44)], segs=segs) | rot(0, 90, 0)
+
+def make_rim(r=0.205, w=0.18, segs=12) = revolve([(0.0, -w * 0.34), (r * 0.36, -w * 0.34), (r * 0.42, -w * 0.20), (r * 0.88, -w * 0.24), (r * 1.02, -w * 0.45), (r * 1.02, w * 0.45), (r * 0.88, w * 0.24), (r * 0.42, w * 0.20), (r * 0.36, w * 0.46), (0.0, w * 0.46)], segs=segs) | rot(0, 90, 0)
+
+def side_extrude(pts, w) = extrude2d(pts, -w * 0.5, w * 0.5) | rot(90, 0, 90)
+
+# --- Main Body Shell ---
+_body_prof = [
+  (-2.14, 0.30),
+  (-1.88, 0.26),
+  ( 1.90, 0.26),
+  ( 2.16, 0.34),
+  ( 2.18, 0.62),
+  ( 2.02, 0.76),
+  ( 0.94, 0.86),
+  ( 0.34, 1.38),
+  (-0.08, 1.42),
+  (-0.80, 1.40),
+  (-1.40, 0.95),
+  (-2.06, 0.88),
+  (-2.18, 0.70),
+  (-2.18, 0.42)
+]
+_wcuts = [
+  cyl(0.40, 2.20, segs=14, axis=x, at=(0,  1.34, 0.33)),
+  cyl(0.40, 2.20, segs=14, axis=x, at=(0, -1.32, 0.33))
+]
+
+body_shell = side_extrude(_body_prof, 1.76)
+  | cut(_wcuts)
+  | bevel(sharp, 0.036, segs=1)
+  | mat("silver_metallic", color=(0.82, 0.85, 0.88), metallic=0.58, roughness=0.28)
+  | smooth(angle=34)
+
+# Front & rear bumpers / lower trim / side skirts
+lower_trim = union([
+  box(1.80, 0.26, 0.26, at=(0,  2.10, 0.34)) | bevel(sharp, 0.04, segs=1),
+  box(1.80, 0.26, 0.28, at=(0, -2.10, 0.35)) | bevel(sharp, 0.04, segs=1),
+  box(0.09, 1.78, 0.08, at=(-0.85, 0.01, 0.26)),
+  box(0.09, 1.78, 0.08, at=( 0.85, 0.01, 0.26))
+]) | mat("dark_plastic", color=(0.11, 0.12, 0.14), metallic=0.18, roughness=0.64)
+
+# Front grille + chrome crossbar
+grille = box(0.92, 0.08, 0.20, at=(0, 2.16, 0.55)) | mat("dark_plastic", color=(0.11, 0.12, 0.14), metallic=0.18, roughness=0.64)
+grille_bar = box(0.88, 0.05, 0.035, at=(0, 2.20, 0.60)) | mat("chrome_trim", color=(0.78, 0.81, 0.85), metallic=0.90, roughness=0.20)
+
+# Shark-fin antenna + exhaust tips
+antenna = box(0.05, 0.18, 0.08) | rot(18, 0, 0) | move(0, -0.58, 1.44) | mat("dark_plastic", color=(0.11, 0.12, 0.14), metallic=0.18, roughness=0.64)
+exhaust = union([
+  cyl(0.045, 0.14, segs=10, axis=y, at=(-0.54, -2.22, 0.25)),
+  cyl(0.045, 0.14, segs=10, axis=y, at=( 0.54, -2.22, 0.25))
+]) | mat("chrome_trim", color=(0.78, 0.81, 0.85), metallic=0.90, roughness=0.20)
+
+# --- Wheels (4 wheels, exact Z=0.000 ground contact) ---
+_wt = make_tire(0.33, 0.22, segs=14)
+_wr = make_rim(0.205, 0.18, segs=12)
+
+tires_all = union([
+  _wt | move(-0.80,  1.34, 0.33),
+  _wt | move( 0.80,  1.34, 0.33),
+  _wt | move(-0.80, -1.32, 0.33),
+  _wt | move( 0.80, -1.32, 0.33)
+]) | mat("rubber_tire", color=(0.07, 0.07, 0.08), metallic=0.0, roughness=0.88) | smooth(angle=45)
+
+rims_all = union([
+  _wr | move(-0.80,  1.34, 0.33),
+  _wr | move( 0.80,  1.34, 0.33),
+  _wr | move(-0.80, -1.32, 0.33),
+  _wr | move( 0.80, -1.32, 0.33)
+]) | mat("alloy_rim", color=(0.76, 0.79, 0.84), metallic=0.86, roughness=0.24) | smooth(angle=38)
+
+# --- Glass (windshield, rear window, side windows) ---
+windshield = box(1.48, 0.055, 0.74) | rot(47.0, 0, 0) | move(0, 0.65, 1.13) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.22, roughness=0.08)
+rear_glass = box(1.44, 0.055, 0.68) | rot(-51.5, 0, 0) | move(0, -1.09, 1.18) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.22, roughness=0.08)
+
+_sw_f = [(0.02, 0.90), (0.76, 0.88), (0.28, 1.32), (0.02, 1.32)]
+_sw_r = [(-1.14, 0.94), (-0.10, 0.90), (-0.10, 1.32), (-0.72, 1.31)]
+side_windows = union([
+  side_extrude(_sw_f, 0.06) | move(-0.865, 0, 0),
+  side_extrude(_sw_f, 0.06) | move( 0.865, 0, 0),
+  side_extrude(_sw_r, 0.06) | move(-0.865, 0, 0),
+  side_extrude(_sw_r, 0.06) | move( 0.865, 0, 0)
+]) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.22, roughness=0.08)
+
+# --- Mirrors & Door Handles ---
+side_mirrors = union([
+  box(0.16, 0.12, 0.09) | bevel(sharp, 0.015, segs=1) | move(-0.94, 0.72, 0.94),
+  box(0.16, 0.12, 0.09) | bevel(sharp, 0.015, segs=1) | move( 0.94, 0.72, 0.94)
+]) | mat("silver_metallic", color=(0.82, 0.85, 0.88), metallic=0.58, roughness=0.28)
+
+door_handles = union([
+  box(0.04, 0.16, 0.04, at=(-0.895, 0.06, 0.78)),
+  box(0.04, 0.16, 0.04, at=(-0.895, -0.78, 0.79)),
+  box(0.04, 0.16, 0.04, at=( 0.895, 0.06, 0.78)),
+  box(0.04, 0.16, 0.04, at=( 0.895, -0.78, 0.79))
+]) | mat("chrome_trim", color=(0.78, 0.81, 0.85), metallic=0.90, roughness=0.20)
+
+# --- Headlights & Taillights ---
+headlights = union([
+  box(0.36, 0.10, 0.11, at=(-0.64, 2.14, 0.62)),
+  box(0.36, 0.10, 0.11, at=( 0.64, 2.14, 0.62))
+]) | mat("headlight_emissive", color=(0.98, 0.98, 0.94), metallic=0.1, roughness=0.10, emissive=(1.0, 0.96, 0.88), emissive_strength=2.2)
+
+taillights = union([
+  box(0.42, 0.08, 0.12, at=(-0.58, -2.14, 0.74)),
+  box(0.42, 0.08, 0.12, at=( 0.58, -2.14, 0.74)),
+  box(0.24, 0.06, 0.04, at=(0, -1.42, 0.96))
+]) | mat("taillight_emissive", color=(0.86, 0.08, 0.08), metallic=0.1, roughness=0.18, emissive=(1.0, 0.12, 0.08), emissive_strength=2.1)

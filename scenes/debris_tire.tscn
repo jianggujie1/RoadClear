@@ -5,18 +5,23 @@
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_tire"]
 height = 0.24
-radius = 0.36
+radius = 0.333
 
 [node name="DebrisTire" type="RigidBody3D"]
 collision_layer = 4
 collision_mask = 7
-mass = 8.0
+mass = 8.5
 continuous_cd = true
-linear_damp = 0.25
-angular_damp = 0.5
+linear_damp = 0.26
+angular_damp = 0.52
 script = ExtResource("1_debris")
 debris_type = 0
-display_name = "轮胎"
+item_category = 1
+weight_class = 2
+display_name = "破损轮胎"
+score_value = 110
+material_sfx = "rubber"
+counts_for_cleanup = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("CylinderShape3D_tire")

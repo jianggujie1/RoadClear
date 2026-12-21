@@ -1,0 +1,244 @@
+# RoadClear - Highway Response Flatbed Tow / Cleanup Truck
+# Sculta coordinates: Z-up, +Y = FRONT (exports to glTF -Z), Z=0 = GROUND
+# Export target: ~6.8m long, ~2.4m wide, ~2.6m tall
+
+# --- Helpers (single-line macro bodies required by Sculta) ---
+def make_tire(r=0.44, w=0.28, segs=14) = revolve([(r * 0.56, -w * 0.44), (r * 0.86, -w * 0.50), (r * 1.00, -w * 0.36), (r * 1.00, w * 0.36), (r * 0.86, w * 0.50), (r * 0.56, w * 0.44), (r * 0.56, -w * 0.44)], segs=segs) | rot(0, 90, 0)
+
+def make_rim(r=0.255, w=0.22, segs=12) = revolve([(0.0, -w * 0.36), (r * 0.38, -w * 0.36), (r * 0.44, -w * 0.22), (r * 0.90, -w * 0.28), (r * 1.02, -w * 0.46), (r * 1.02, w * 0.46), (r * 0.90, w * 0.28), (r * 0.44, w * 0.22), (r * 0.38, w * 0.46), (0.0, w * 0.46)], segs=segs) | rot(0, 90, 0)
+
+def side_extrude(pts, w) = extrude2d(pts, -w * 0.5, w * 0.5) | rot(90, 0, 90)
+
+# --- Chassis Frame & Axles ---
+_rail = box(0.14, 5.95, 0.24, at=(0, 0.25, 0.62))
+chassis_rails = union([
+  _rail | move(-0.46, 0, 0),
+  _rail | move( 0.46, 0, 0),
+  box(1.12, 0.16, 0.18, at=(0, 3.05, 0.60)),
+  box(1.12, 0.16, 0.18, at=(0, 1.30, 0.60)),
+  box(1.12, 0.16, 0.18, at=(0, -0.35, 0.60)),
+  box(1.12, 0.16, 0.18, at=(0, -1.62, 0.60)),
+  box(1.12, 0.16, 0.18, at=(0, -2.75, 0.60)),
+  cyl(0.065, 1.98, segs=8, axis=x, at=(0, 2.38, 0.44)),
+  cyl(0.085, 2.02, segs=8, axis=x, at=(0, -1.62, 0.44)),
+  sphere(0.17, segs=8, rings=5, at=(0, -1.62, 0.44))
+]) | mat("gunmetal_chassis", color=(0.14, 0.16, 0.19), metallic=0.62, roughness=0.48) | smooth(angle=35)
+
+# --- Wheels (6 total: 2 front, 4 dual rear; exact Z=0.000 ground contact) ---
+_wt_f = make_tire(0.44, 0.28, segs=14)
+_wr_f = make_rim(0.255, 0.22, segs=12)
+_wt_r = make_tire(0.44, 0.23, segs=14)
+_wr_r = make_rim(0.250, 0.20, segs=12)
+
+tires_all = union([
+  _wt_f | move(-0.98, 2.38, 0.44),
+  _wt_f | move( 0.98, 2.38, 0.44),
+  _wt_r | move(-1.02, -1.62, 0.44),
+  _wt_r | move(-0.75, -1.62, 0.44),
+  _wt_r | move( 0.75, -1.62, 0.44),
+  _wt_r | move( 1.02, -1.62, 0.44)
+]) | mat("rubber_tire", color=(0.07, 0.07, 0.08), metallic=0.0, roughness=0.88) | smooth(angle=45)
+
+rims_all = union([
+  _wr_f | move(-0.98, 2.38, 0.44),
+  _wr_f | move( 0.98, 2.38, 0.44),
+  _wr_r | move(-1.02, -1.62, 0.44),
+  _wr_r | move(-0.75, -1.62, 0.44),
+  _wr_r | move( 0.75, -1.62, 0.44),
+  _wr_r | move( 1.02, -1.62, 0.44)
+]) | mat("steel_rim", color=(0.74, 0.77, 0.81), metallic=0.85, roughness=0.26) | smooth(angle=38)
+
+# --- Sculpted Amber Cab ---
+_cab_prof = [
+  (1.34, 0.72),
+  (3.26, 0.72),
+  (3.32, 1.08),
+  (3.28, 1.44),
+  (3.16, 1.54),
+  (2.58, 1.62),
+  (2.14, 2.28),
+  (1.98, 2.36),
+  (1.42, 2.36),
+  (1.34, 2.28)
+]
+_wheel_cut_f = cyl(0.55, 2.60, segs=18, axis=x, at=(0, 2.38, 0.44))
+cab_body = side_extrude(_cab_prof, 2.12)
+  | cut(_wheel_cut_f)
+  | bevel(sharp, 0.045, segs=1)
+  | mat("safety_amber_paint", color=(0.94, 0.62, 0.08), metallic=0.22, roughness=0.33)
+  | smooth(angle=32)
+
+# Front & rear wheel arch flares
+_flare_prof = [
+  (1.76, 0.56), (1.88, 0.96), (2.18, 1.12), (2.58, 1.12), (2.88, 0.96), (3.00, 0.56),
+  (2.88, 0.56), (2.78, 0.88), (2.54, 1.02), (2.22, 1.02), (1.98, 0.88), (1.88, 0.56)
+]
+front_flares = union([
+  side_extrude(_flare_prof, 0.14) | move(-1.05, 0, 0),
+  side_extrude(_flare_prof, 0.14) | move( 1.05, 0, 0)
+]) | mat("dark_trim", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.62) | smooth(angle=35)
+
+# Rear fender guards tucked cleanly above dual rear tires
+_r_fender = box(0.62, 1.16, 0.06, at=(0, -1.62, 0.84))
+rear_fenders = union([
+  _r_fender | move(-0.88, 0, 0),
+  _r_fender | move( 0.88, 0, 0)
+]) | mat("dark_trim", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.62)
+
+# Hood power-dome accent (rotated around its own center before move!)
+hood_stripe = box(0.92, 0.52, 0.036) | rot(-7.8, 0, 0) | move(0, 2.86, 1.575) | mat("dark_trim", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.62)
+
+# --- Dark Tinted Glass (properly centered rotations!) ---
+# Windshield follows cab slope (y=2.58,z=1.62) -> (y=2.14,z=2.28), center=(0,2.36,1.95), tilt=+33.7 deg
+windshield = box(1.82, 0.06, 0.68) | bevel(sharp, 0.015, segs=1) | rot(33.7, 0, 0) | move(0, 2.385, 1.965) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+
+_side_win_prof = [(1.52, 1.66), (2.44, 1.66), (2.08, 2.18), (1.52, 2.18)]
+side_windows = union([
+  side_extrude(_side_win_prof, 0.06) | move(-1.052, 0, 0),
+  side_extrude(_side_win_prof, 0.06) | move( 1.052, 0, 0)
+]) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+
+rear_window = box(1.48, 0.06, 0.48, at=(0, 1.335, 1.94)) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+
+# --- Front Grille, Bumper, Tow Hooks & Headlights ---
+front_bumper = box(2.30, 0.28, 0.34, at=(0, 3.30, 0.72)) | bevel(sharp, 0.045, segs=1) | mat("gunmetal_chassis", color=(0.14, 0.16, 0.19), metallic=0.62, roughness=0.48)
+
+grille_frame = box(1.24, 0.09, 0.44, at=(0, 3.29, 1.18)) | bevel(sharp, 0.02, segs=1) | mat("dark_trim", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.62)
+
+grille_slats = union([box(1.10, 0.05, 0.04, at=(0, 3.335, 1.04 + i * 0.09)) for i in range(4)]) | mat("chrome_trim", color=(0.76, 0.78, 0.82), metallic=0.90, roughness=0.22)
+
+# Front amber DOT emblem bar across upper grille
+grille_emblem = box(0.46, 0.05, 0.055, at=(0, 3.345, 1.30)) | mat("safety_amber_paint", color=(0.94, 0.62, 0.08), metallic=0.22, roughness=0.33)
+
+tow_hooks = union([
+  box(0.08, 0.14, 0.10, at=(-0.62, 3.43, 0.63)) | bevel(sharp, 0.015, segs=1),
+  box(0.08, 0.14, 0.10, at=( 0.62, 3.43, 0.63)) | bevel(sharp, 0.015, segs=1)
+]) | mat("safety_red", color=(0.82, 0.12, 0.10), metallic=0.35, roughness=0.38)
+
+headlights = union([
+  box(0.32, 0.08, 0.18, at=(-0.82, 3.29, 1.24)) | bevel(sharp, 0.02, segs=1),
+  box(0.32, 0.08, 0.18, at=( 0.82, 3.29, 1.24)) | bevel(sharp, 0.02, segs=1)
+]) | mat("headlight_emissive", color=(0.98, 0.98, 0.93), metallic=0.1, roughness=0.10, emissive=(1.0, 0.96, 0.86), emissive_strength=2.2)
+
+fog_lights = union([
+  cyl(0.068, 0.06, segs=12, axis=y, at=(-0.86, 3.43, 0.70)),
+  cyl(0.068, 0.06, segs=12, axis=y, at=( 0.86, 3.43, 0.70))
+]) | mat("headlight_emissive", color=(0.98, 0.98, 0.93), metallic=0.1, roughness=0.10, emissive=(1.0, 0.96, 0.86), emissive_strength=2.2)
+
+front_blinkers = union([
+  box(0.28, 0.06, 0.07, at=(-0.82, 3.31, 1.07)),
+  box(0.28, 0.06, 0.07, at=( 0.82, 3.31, 1.07))
+]) | mat("amber_emissive", color=(0.98, 0.60, 0.06), metallic=0.1, roughness=0.16, emissive=(1.0, 0.56, 0.04), emissive_strength=2.5)
+
+# --- Side Mirrors, Door Handles, Steps ---
+side_mirrors = union([
+  box(0.24, 0.04, 0.04, at=(-1.16, 2.22, 1.84)),
+  box(0.24, 0.04, 0.04, at=(-1.16, 2.22, 1.66)),
+  box(0.10, 0.14, 0.34, at=(-1.28, 2.20, 1.78)) | bevel(sharp, 0.02, segs=1),
+  box(0.24, 0.04, 0.04, at=( 1.16, 2.22, 1.84)),
+  box(0.24, 0.04, 0.04, at=( 1.16, 2.22, 1.66)),
+  box(0.10, 0.14, 0.34, at=( 1.28, 2.20, 1.78)) | bevel(sharp, 0.02, segs=1)
+]) | mat("dark_trim", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.62)
+
+door_handles = union([
+  box(0.05, 0.18, 0.05, at=(-1.075, 1.68, 1.38)),
+  box(0.05, 0.18, 0.05, at=( 1.075, 1.68, 1.38))
+]) | mat("chrome_trim", color=(0.76, 0.78, 0.82), metallic=0.90, roughness=0.22)
+
+cab_steps = union([
+  box(0.22, 0.72, 0.06, at=(-1.06, 1.72, 0.56)),
+  box(0.22, 0.72, 0.06, at=( 1.06, 1.72, 0.56))
+]) | mat("gunmetal_chassis", color=(0.14, 0.16, 0.19), metallic=0.62, roughness=0.48)
+
+# --- Roof Emergency Lightbar & Clearance Markers ---
+lightbar_base = union([
+  box(0.12, 0.16, 0.08, at=(-0.62, 1.82, 2.38)),
+  box(0.12, 0.16, 0.08, at=( 0.62, 1.82, 2.38)),
+  box(1.56, 0.34, 0.06, at=(0, 1.82, 2.43)),
+  box(0.38, 0.32, 0.16, at=(0, 1.82, 2.51))
+]) | mat("dark_trim", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.62)
+
+lightbar_amber = union([
+  box(0.56, 0.28, 0.14, at=(-0.47, 1.82, 2.51)) | bevel(sharp, 0.025, segs=1),
+  box(0.56, 0.28, 0.14, at=( 0.47, 1.82, 2.51)) | bevel(sharp, 0.025, segs=1)
+]) | mat("amber_emissive", color=(0.98, 0.60, 0.06), metallic=0.1, roughness=0.16, emissive=(1.0, 0.56, 0.04), emissive_strength=2.5)
+
+cab_markers = union([
+  box(0.10, 0.08, 0.045, at=(-0.68, 2.02, 2.37)),
+  box(0.10, 0.08, 0.045, at=( 0.00, 2.02, 2.37)),
+  box(0.10, 0.08, 0.045, at=( 0.68, 2.02, 2.37))
+]) | mat("amber_emissive", color=(0.98, 0.60, 0.06), metallic=0.1, roughness=0.16, emissive=(1.0, 0.56, 0.04), emissive_strength=2.5)
+
+# --- Rear Flatbed Deck (EXACT interior floor Z=0.95m, X in [-1.09, 1.09], Y in [-2.90, 1.12]) ---
+_ramp_plate = box(2.18, 0.54, 0.075) | rot(22.0, 0, 0) | move(0, -3.14, 0.80)
+_ramp_ribs = [box(2.04, 0.04, 0.028) | rot(22.0, 0, 0) | move(0, -2.97 - i * 0.115, 0.90 - i * 0.046) for i in range(4)]
+
+flatbed_deck = union([
+  box(2.36, 4.16, 0.15, at=(0, -0.82, 0.875)),
+  box(0.08, 4.10, 0.12, at=(-1.14, -0.82, 0.74)),
+  box(0.08, 4.10, 0.12, at=( 1.14, -0.82, 0.74)),
+  box(0.09, 4.08, 0.38, at=(-1.135, -0.86, 1.14)),
+  box(0.09, 4.08, 0.38, at=( 1.135, -0.86, 1.14)),
+  _ramp_plate,
+  box(2.32, 0.16, 0.24, at=(0, -2.86, 0.66))
+] + [box(0.05, 0.10, 0.36, at=(-1.19, -2.65 + i * 0.92, 1.13)) for i in range(5)] + [box(0.05, 0.10, 0.36, at=( 1.19, -2.65 + i * 0.92, 1.13)) for i in range(5)] + _ramp_ribs) | mat("gunmetal_chassis", color=(0.14, 0.16, 0.19), metallic=0.62, roughness=0.48)
+
+flatbed_floor = box(2.16, 4.02, 0.02, at=(0, -0.89, 0.95)) | mat("deck_steel", color=(0.24, 0.26, 0.29), metallic=0.58, roughness=0.62)
+
+bed_rail_caps = union([
+  box(0.11, 4.10, 0.05, at=(-1.135, -0.86, 1.355)),
+  box(0.11, 4.10, 0.05, at=( 1.135, -0.86, 1.355))
+]) | bevel(sharp, 0.012, segs=1) | mat("safety_amber_paint", color=(0.94, 0.62, 0.08), metallic=0.22, roughness=0.33)
+
+# --- Bulkhead / Headache Rack (front of bed Y=1.12..1.26) ---
+_gusset_l = box(0.08, 0.62, 0.08) | rot(45, 0, 0) | move(-1.135, 0.96, 1.58)
+_gusset_r = box(0.08, 0.62, 0.08) | rot(45, 0, 0) | move( 1.135, 0.96, 1.58)
+headache_rack = union([
+  box(2.36, 0.14, 0.58, at=(0, 1.19, 1.24)),
+  box(0.12, 0.12, 0.92, at=(-1.12, 1.19, 1.96)),
+  box(0.12, 0.12, 0.92, at=( 1.12, 1.19, 1.96)),
+  box(2.36, 0.14, 0.12, at=(0, 1.19, 2.38)),
+  _gusset_l,
+  _gusset_r,
+  cyl(0.11, 0.44, segs=12, axis=x, at=(0, 1.07, 1.10)),
+  box(0.07, 0.18, 0.22, at=(-0.25, 1.08, 1.10)),
+  box(0.07, 0.18, 0.22, at=( 0.25, 1.08, 1.10))
+] + [box(0.05, 0.05, 0.84, at=(-0.78 + i * 0.26, 1.19, 1.92)) for i in range(7)]) | mat("dark_trim", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.62)
+
+# Twin rear-facing work lights on headache rack top corners
+work_lights_housing = union([
+  box(0.18, 0.10, 0.12, at=(-0.88, 1.12, 2.49)) | bevel(sharp, 0.015, segs=1),
+  box(0.18, 0.10, 0.12, at=( 0.88, 1.12, 2.49)) | bevel(sharp, 0.015, segs=1)
+]) | mat("dark_trim", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.62)
+
+work_lights_lens = union([
+  box(0.14, 0.03, 0.08, at=(-0.88, 1.06, 2.49)),
+  box(0.14, 0.03, 0.08, at=( 0.88, 1.06, 2.49))
+]) | mat("headlight_emissive", color=(0.98, 0.98, 0.93), metallic=0.1, roughness=0.10, emissive=(1.0, 0.96, 0.86), emissive_strength=2.2)
+
+# --- Under-bed Toolboxes, Mudflaps & DOT Reflector Stripes ---
+toolboxes = union([
+  box(0.46, 0.86, 0.42, at=(-0.92, 0.26, 0.56)) | bevel(sharp, 0.02, segs=1),
+  box(0.46, 0.86, 0.42, at=( 0.92, 0.26, 0.56)) | bevel(sharp, 0.02, segs=1)
+]) | mat("chrome_trim", color=(0.76, 0.78, 0.82), metallic=0.90, roughness=0.22)
+
+mudflaps = union([
+  box(0.56, 0.04, 0.50, at=(-0.89, -2.26, 0.42)),
+  box(0.56, 0.04, 0.50, at=( 0.89, -2.26, 0.42))
+]) | mat("rubber_tire", color=(0.07, 0.07, 0.08), metallic=0.0, roughness=0.88)
+
+reflector_red = union([box(0.02, 0.42, 0.075, at=(-1.19, -2.55 + i * 0.96, 0.74)) for i in range(4)] + [box(0.02, 0.42, 0.075, at=( 1.19, -2.55 + i * 0.96, 0.74)) for i in range(4)]) | mat("reflector_red", color=(0.90, 0.14, 0.12), metallic=0.15, roughness=0.22, emissive=(0.45, 0.05, 0.04), emissive_strength=0.6)
+
+reflector_white = union([box(0.02, 0.42, 0.075, at=(-1.19, -2.07 + i * 0.96, 0.74)) for i in range(4)] + [box(0.02, 0.42, 0.075, at=( 1.19, -2.07 + i * 0.96, 0.74)) for i in range(4)]) | mat("reflector_white", color=(0.94, 0.94, 0.92), metallic=0.15, roughness=0.22, emissive=(0.35, 0.35, 0.35), emissive_strength=0.4)
+
+rear_taillights = union([
+  box(0.32, 0.06, 0.12, at=(-0.88, -2.95, 0.66)),
+  box(0.32, 0.06, 0.12, at=( 0.88, -2.95, 0.66)),
+  box(0.10, 0.05, 0.08, at=(-1.13, -2.91, 1.06)),
+  box(0.10, 0.05, 0.08, at=( 1.13, -2.91, 1.06))
+]) | mat("taillight_emissive", color=(0.86, 0.08, 0.08), metallic=0.1, roughness=0.18, emissive=(1.0, 0.12, 0.08), emissive_strength=2.0)
+
+rear_amber_markers = union([
+  box(0.18, 0.05, 0.09, at=(-0.58, -2.95, 0.66)),
+  box(0.18, 0.05, 0.09, at=( 0.58, -2.95, 0.66))
+]) | mat("amber_emissive", color=(0.98, 0.60, 0.06), metallic=0.1, roughness=0.16, emissive=(1.0, 0.56, 0.04), emissive_strength=2.5)

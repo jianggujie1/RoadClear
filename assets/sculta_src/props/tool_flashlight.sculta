@@ -1,0 +1,74 @@
+# Rugged tactical highway inspection flashlight (~0.24m long)
+# Oriented along Sculta +Y (exports to glTF -Z forward beam axis!), origin (0,0,0) = center of grip handle.
+
+# Revolved dark-anodized aluminum body profile with tail-cap flange, knurled grip waist, heat-sink head, flared bezel
+_body_prof = [
+    (0.000, -0.115),
+    (0.021, -0.115),
+    (0.023, -0.106),
+    (0.023, -0.086),
+    (0.019, -0.080),
+    (0.019,  0.036),
+    (0.023,  0.044),
+    (0.028,  0.056),
+    (0.034,  0.072),
+    (0.035,  0.118),
+    (0.031,  0.125),
+    (0.026,  0.125),
+    (0.023,  0.104),
+    (0.000,  0.096)
+]
+_body_base = revolve(_body_prof, segs=16) | rot(-90, 0, 0)
+
+# Cooling-fin heat-sink rings on neck behind head
+_fins = [
+    cyl(0.033, 0.006, segs=16, axis=y, at=(0, 0.062 + i * 0.014, 0))
+    for i in range(3)
+]
+# Longitudinal grip anti-roll flats / tactile ridges around handle
+_ridges = [
+    box(0.005, 0.090, 0.005)
+    | rot(0, i * 45.0, 0)
+    | move(0.0192 * cos(i * pi / 4.0), -0.022, 0.0192 * sin(i * pi / 4.0))
+    for i in range(8)
+]
+flashlight_body = _body_base
+  | add(_fins)
+  | add(_ridges)
+  | mat("anodized_black", color=(0.13, 0.14, 0.16), metallic=0.82, roughness=0.36)
+
+# High-vis safety amber bezel accent ring (great highway-crew identity!)
+accent_ring = pipe(0.0358, 0.032, 0.010, segs=16)
+  | rot(-90, 0, 0)
+  | move(0, 0.104, 0)
+  | mat("accent_amber", color=(0.98, 0.62, 0.06), metallic=0.55, roughness=0.32)
+
+# Crenelated strike bezel front rim teeth (gunmetal steel)
+_tooth = box(0.014, 0.012, 0.007)
+_teeth = [
+    _tooth | rot(0, i * 60.0, 0) | move(0.031 * cos(i * pi / 3.0), 0.123, 0.031 * sin(i * pi / 3.0))
+    for i in range(6)
+]
+bezel_teeth = union(_teeth)
+  | mat("bezel_steel", color=(0.42, 0.45, 0.49), metallic=0.92, roughness=0.26)
+
+# Side raised tactical rubber switch boot + housing collar on top (+Z -> glTF +Y)
+_switch_collar = box(0.018, 0.034, 0.010, at=(0, 0.044, 0.022))
+_switch_btn = cyl(0.0065, 0.010, segs=10, z0=0.024, at=(0, 0.044, 0))
+rubber_switch = union([_switch_collar, _switch_btn])
+  | mat("switch_rubber", color=(0.86, 0.24, 0.06), metallic=0.05, roughness=0.72)
+
+# Tail-cap lanyard loop
+lanyard_ring = torus(0.014, 0.003, segs=10, rings=5)
+  | rot(90, 0, 0)
+  | move(0, -0.118, -0.012)
+  | mat("bezel_steel", color=(0.42, 0.45, 0.49), metallic=0.92, roughness=0.26)
+
+# Recessed parabolic chrome reflector cup + bright emissive LED lens emitter facing +Y (glTF -Z)
+reflector = cone(0.010, 0.026, 0.014, segs=16)
+  | rot(-90, 0, 0)
+  | move(0, 0.104, 0)
+  | mat("chrome_reflector", color=(0.90, 0.92, 0.96), metallic=0.98, roughness=0.08)
+
+led_lens = cyl(0.0255, 0.005, segs=16, axis=y, at=(0, 0.116, 0))
+  | mat("flashlight_lens", color=(1.0, 0.96, 0.88), metallic=0.0, roughness=0.08, emissive=(1.0, 0.94, 0.80), emissive_strength=3.0)

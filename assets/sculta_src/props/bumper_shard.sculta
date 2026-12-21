@@ -1,0 +1,89 @@
+# Detached cracked car front bumper/fascia piece (~1.35m wide X, ~0.35m deep Y, ~0.34m tall Z)
+# Bottom flush at Z=0, centered X/Y. Sculpted wraparound fascia, grille recess, fog-light bezel, jagged broken edge.
+
+# Curved wraparound bumper shell using extrusion of curved footprint profile
+_outer_pts = [
+    (-0.675, -0.170),
+    (-0.560, -0.050),
+    (-0.340,  0.055),
+    ( 0.000,  0.095),
+    ( 0.340,  0.055),
+    ( 0.560, -0.050),
+    ( 0.675, -0.170),
+    ( 0.620, -0.220),
+    ( 0.500, -0.110),
+    ( 0.300, -0.015),
+    ( 0.000,  0.020),
+    (-0.300, -0.015),
+    (-0.500, -0.110),
+    (-0.620, -0.220)
+]
+_fascia = extrude2d(_outer_pts, 0.022, 0.335)
+
+# Lower aerodynamic chin splitter lip
+_lip_pts = [
+    (-0.630, -0.155),
+    (-0.510, -0.025),
+    (-0.300,  0.080),
+    ( 0.000,  0.120),
+    ( 0.300,  0.080),
+    ( 0.510, -0.025),
+    ( 0.630, -0.155),
+    ( 0.560, -0.180),
+    ( 0.300, -0.005),
+    ( 0.000,  0.028),
+    (-0.300, -0.005),
+    (-0.560, -0.180)
+]
+_chin_lip = extrude2d(_lip_pts, 0.000, 0.036)
+
+# Center lower grille pocket cutter + left/right fog light pockets
+_grille_cut = box(0.64, 0.16, 0.155, at=(0.0, 0.075, 0.145))
+_fog_cut_l = box(0.18, 0.15, 0.105) | rot(0, 0, 22) | move(-0.46, -0.015, 0.145)
+_fog_cut_r = box(0.18, 0.15, 0.105) | rot(0, 0, -22) | move( 0.46, -0.015, 0.145)
+# Jagged diagonal crack/break shear on right end to look authentically torn off!
+_crack_cut = box(0.28, 0.40, 0.24) | rot(0, 26, -18) | move(0.72, -0.12, 0.28)
+_notch_cut = box(0.12, 0.22, 0.12) | rot(0, -34, 10) | move(0.62, -0.14, 0.08)
+
+bumper_paint = _fascia
+  | add(_chin_lip)
+  | cut(_grille_cut)
+  | cut(_fog_cut_l)
+  | cut(_fog_cut_r)
+  | cut(_crack_cut)
+  | cut(_notch_cut)
+  | mat("bumper_paint", color=(0.58, 0.11, 0.12), metallic=0.68, roughness=0.30)
+
+# Dark matte plastic grille insert with 3 horizontal slats
+_grille_back = box(0.63, 0.035, 0.145, at=(0, 0.032, 0.145))
+_grille_slats = [
+    box(0.62, 0.045, 0.014, at=(0, 0.056, 0.100 + i * 0.044))
+    for i in range(3)
+]
+_grille_ribs = [
+    box(0.016, 0.040, 0.140, at=(-0.18 + i * 0.18, 0.050, 0.145))
+    for i in range(3)
+]
+# Fog light bezel housings
+_bezel_l = box(0.19, 0.055, 0.115) | rot(0, 0, 22) | move(-0.455, -0.025, 0.145)
+_bezel_r = box(0.19, 0.055, 0.115) | rot(0, 0, -22) | move( 0.455, -0.025, 0.145)
+# Inner exposed black foam absorber strip
+_foam = box(0.60, 0.042, 0.085, at=(0, -0.008, 0.245))
+# Top mounting tab ears (torn clip points)
+_tabs = [
+    box(0.065, 0.055, 0.016, at=(-0.38, 0.01, 0.332)),
+    box(0.065, 0.055, 0.016, at=(-0.14, 0.05, 0.332)),
+    box(0.065, 0.055, 0.016, at=( 0.14, 0.05, 0.332))
+]
+trim_plastic = union([_grille_back, _bezel_l, _bezel_r, _foam] + _grille_slats + _grille_ribs + _tabs)
+  | cut(_crack_cut)
+  | mat("bumper_trim", color=(0.11, 0.115, 0.125), metallic=0.10, roughness=0.72)
+
+# Intact left fog-light lens + metallic license plate frame remnant
+fog_lens = cyl(0.036, 0.024, segs=12, axis=y)
+  | rot(0, 0, 22)
+  | move(-0.46, 0.006, 0.145)
+  | mat("fog_lens", color=(0.88, 0.92, 0.96), metallic=0.30, roughness=0.14, emissive=(0.7, 0.78, 0.85), emissive_strength=0.15)
+
+plate_holder = box(0.28, 0.022, 0.11, at=(-0.02, 0.088, 0.255))
+  | mat("plate_white", color=(0.86, 0.87, 0.88), metallic=0.25, roughness=0.45)

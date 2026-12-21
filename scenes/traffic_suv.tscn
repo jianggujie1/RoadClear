@@ -1,0 +1,79 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/traffic_vehicle.gd" id="1_vehicle"]
+[ext_resource type="PackedScene" path="res://assets/models/traffic_suv.glb" id="2_suv"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_taillight"]
+albedo_color = Color(0.95, 0.1, 0.08, 1)
+emission_enabled = true
+emission = Color(1, 0.12, 0.08, 1)
+emission_energy_multiplier = 1.5
+roughness = 0.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_taillight"]
+material = SubResource("StandardMaterial3D_taillight")
+size = Vector3(0.46, 0.14, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hl_glow"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.97, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hl_glow"]
+material = SubResource("StandardMaterial3D_hl_glow")
+size = Vector3(0.38, 0.12, 0.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
+size = Vector3(2.2, 1.72, 4.8)
+
+[node name="TrafficSUV" type="Node3D"]
+script = ExtResource("1_vehicle")
+fast_speed = 19.5
+safe_speed = 9.8
+brake_speed = 5.8
+max_decel = 16.0
+max_accel = 7.2
+lane_change_speed = 4.6
+tint_body_mesh = false
+wheelbase_pitch_strength = 0.052
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="Model" parent="VisualRoot" instance=ExtResource("2_suv")]
+
+[node name="HeadlightGlowL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.78, -2.38)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hl_glow")
+
+[node name="HeadlightGlowR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.78, -2.38)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hl_glow")
+
+[node name="TaillightL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.66, 1.12, 2.34)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="TaillightR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 1.12, 2.34)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="HeadlightBeam" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.996195, 0.0871557, 0, -0.0871557, 0.996195, 0, 0.82, -2.42)
+light_color = Color(0.95, 0.97, 1, 1)
+light_energy = 4.6
+spot_range = 26.0
+spot_attenuation = 0.92
+spot_angle = 38.0
+spot_angle_attenuation = 0.72
+
+[node name="HitArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+shape = SubResource("BoxShape3D_hit")

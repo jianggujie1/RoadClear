@@ -1,0 +1,66 @@
+# Concrete highway Jersey barrier (~2.0m wide X, ~0.55m deep Y, ~0.85m tall Z)
+# Bottom flush at Z=0, centered X/Y. Classic sloped base profile, forklift slots, lifting notches, amber/white reflector caps.
+
+# Extrude jersey cross-section along X (build in XY then rotate to align length along X)
+_profile = [
+    (-0.275, 0.000),
+    ( 0.275, 0.000),
+    ( 0.275, 0.085),
+    ( 0.155, 0.320),
+    ( 0.098, 0.800),
+    ( 0.078, 0.840),
+    (-0.078, 0.840),
+    (-0.098, 0.800),
+    (-0.155, 0.320),
+    (-0.275, 0.085)
+]
+_body_raw = extrude2d(_profile, -1.00, 1.00)
+  | rot(90, 0, 90)
+  | bevel(sharp, 0.014, segs=1)
+
+# Forklift drainage/lifting slots along bottom edge
+_slot = box(0.24, 0.70, 0.105, z0=-0.005)
+_slots = [
+    _slot | move(-0.56, 0, 0),
+    _slot | move( 0.56, 0, 0)
+]
+
+# Top lifting notch pockets (vertical indent on upper wall ends)
+_notch = box(0.08, 0.30, 0.12, at=(0, 0, 0.79))
+_notches = [_notch | move(-0.98, 0, 0), _notch | move(0.98, 0, 0)]
+
+# End interlock tongue/groove detail
+_key_male = box(0.055, 0.18, 0.42, at=(1.015, 0, 0.28))
+_key_cut = box(0.065, 0.20, 0.44, at=(-1.005, 0, 0.28))
+
+concrete_body = _body_raw
+  | add(_key_male)
+  | cut(_slots)
+  | cut(_notches)
+  | cut(_key_cut)
+  | mat("concrete", color=(0.56, 0.55, 0.52), metallic=0.0, roughness=0.92)
+
+# Dark weathered base grime strip along bottom flank
+base_trim = union([
+    box(1.94, 0.014, 0.072, at=(0, -0.270, 0.042)),
+    box(1.94, 0.014, 0.072, at=(0,  0.270, 0.042))
+]) | cut(_slots)
+  | mat("concrete_dark", color=(0.30, 0.30, 0.29), metallic=0.0, roughness=0.96)
+
+# Top reflector chevron caps: alternating high-vis red/orange and reflective white blocks
+_cap_base = box(0.18, 0.165, 0.032, z0=0.822)
+caps_red = union([
+    _cap_base | move(-0.72 + i * 0.48, 0, 0) for i in range(4)
+]) | mat("hazard_red", color=(0.90, 0.16, 0.09), metallic=0.1, roughness=0.30, emissive=(0.90, 0.16, 0.08), emissive_strength=0.18)
+
+caps_white = union([
+    box(0.18, 0.165, 0.032, at=(-0.48 + i * 0.48, 0, 0.822 + 0.016)) for i in range(3)
+]) | mat("reflective_white", color=(0.95, 0.96, 0.98), metallic=0.15, roughness=0.22, emissive=(0.9, 0.92, 0.95), emissive_strength=0.16)
+
+# Side amber delineator reflectors mounted on upper sloped faces
+_refl = box(0.11, 0.018, 0.055)
+side_reflectors = union([
+    _refl | rot(7.5, 0, 0) | move(x, -0.106, 0.72) for x in [-0.72, 0.0, 0.72]
+] + [
+    _refl | rot(-7.5, 0, 0) | move(x, 0.106, 0.72) for x in [-0.72, 0.0, 0.72]
+]) | mat("amber_reflector", color=(1.0, 0.62, 0.05), metallic=0.25, roughness=0.22, emissive=(1.0, 0.55, 0.04), emissive_strength=0.45)

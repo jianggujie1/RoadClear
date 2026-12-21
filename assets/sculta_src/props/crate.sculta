@@ -1,0 +1,82 @@
+# Realistic slatted wooden shipping crate (~0.62m wide X, ~0.44m deep Y, ~0.52m tall Z)
+# Bottom flush at Z=0, centered X/Y. Exported GLB: 0.62 x 0.52 x 0.44 (Y-up).
+
+W = 0.62
+D = 0.44
+H = 0.52
+T = 0.028
+
+# Inner solid plank core recessed slightly inside frame
+core = box(W - 0.056, D - 0.056, H - 0.056, z0=0.028)
+  | mat("wood_core", color=(0.56, 0.40, 0.22), metallic=0.0, roughness=0.84)
+
+# Corner vertical posts
+_post = box(0.048, 0.048, H, z0=0)
+posts = union([
+    _post | move(cx * (W/2 - 0.024), cy * (D/2 - 0.024), 0)
+    for (cx, cy) in [(-1,-1), (1,-1), (-1,1), (1,1)]
+]) | mat("wood_frame", color=(0.66, 0.48, 0.27), metallic=0.0, roughness=0.78)
+
+# Horizontal top/bottom/mid perimeter rails on front/back and left/right
+_fb_rail = box(W - 0.02, T, 0.046)
+_lr_rail = box(T, D - 0.02, 0.046)
+_rails = [
+    _fb_rail | move(0, sy * (D/2 - T/2), z)
+    for (sy, z) in [(-1, 0.023), (-1, H - 0.023), (1, 0.023), (1, H - 0.023)]
+] + [
+    _lr_rail | move(sx * (W/2 - T/2), 0, z)
+    for (sx, z) in [(-1, 0.023), (-1, H - 0.023), (1, 0.023), (1, H - 0.023)]
+] + [
+    box(W - 0.05, 0.022, 0.044, at=(0, sy * (D/2 - 0.024), H/2))
+    for sy in [-1, 1]
+] + [
+    box(W - 0.05, D - 0.05, 0.028, z0=0.0),
+    box(W - 0.05, D - 0.05, 0.028, z0=H - 0.028)
+]
+frame_rails = union(_rails)
+  | mat("wood_frame", color=(0.66, 0.48, 0.27), metallic=0.0, roughness=0.78)
+
+# Top & side slats (subtle horizontal plank relief)
+_top_slats = [
+    box(W - 0.06, 0.082, 0.014, at=(0, -0.145 + i * 0.097, H - 0.012))
+    for i in range(4)
+]
+slats = union(_top_slats)
+  | mat("wood_slat", color=(0.60, 0.43, 0.24), metallic=0.0, roughness=0.80)
+
+# Diagonal cross braces on front/back and left/right faces
+_fb_diag = box(0.60, 0.022, 0.042)
+_lr_diag = box(0.022, 0.45, 0.042)
+braces = union([
+    _fb_diag | rot(0, 39, 0) | move(0, -(D/2 - 0.019), H/2),
+    _fb_diag | rot(0, -39, 0) | move(0, (D/2 - 0.019), H/2),
+    _lr_diag | rot(46, 0, 0) | move(-(W/2 - 0.019), 0, H/2),
+    _lr_diag | rot(-46, 0, 0) | move((W/2 - 0.019), 0, H/2)
+]) | mat("wood_brace", color=(0.50, 0.35, 0.19), metallic=0.0, roughness=0.82)
+
+# Dark iron strapping bands wrapping around X at two stations + corner L-brackets
+_strap_band = box(0.024, D + 0.010, H + 0.008, z0=0.000)
+  | cut(box(0.040, D - 0.012, H - 0.012, z0=0.010))
+_straps = [
+    _strap_band | move(-0.185, 0, 0),
+    _strap_band | move(0.185, 0, 0)
+]
+# Rivet dots on top corner edges
+_rivet = cyl(0.007, 0.012, segs=6, z0=H + 0.002)
+_rivets = [
+    _rivet | move(sx * 0.185, sy * 0.14, 0)
+    for (sx, sy) in [(-1,-1), (1,-1), (-1,1), (1,1)]
+]
+# Side stencil shipping patch (dark ink plate)
+_stencil_fb = [
+    box(0.14, 0.006, 0.055, at=(0.10, -(D/2 - 0.024), 0.36)),
+    box(0.14, 0.006, 0.055, at=(-0.10, (D/2 - 0.024), 0.36))
+]
+iron_straps = union(_straps + _rivets + _stencil_fb)
+  | mat("iron_strap", color=(0.16, 0.17, 0.19), metallic=0.82, roughness=0.45)
+
+# Safety orange hazard shipping label on front/back
+labels = union([
+    box(0.09, 0.008, 0.075, at=(-0.13, -(D/2 - 0.024), 0.36)),
+    box(0.09, 0.008, 0.075, at=(0.13, (D/2 - 0.024), 0.36))
+]) | mat("crate_label", color=(0.90, 0.56, 0.12), metallic=0.0, roughness=0.55)

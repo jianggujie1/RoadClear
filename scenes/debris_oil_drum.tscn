@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/debris_item.gd" id="1_debris"]
+[ext_resource type="PackedScene" path="res://assets/models/oil_drum.glb" id="2_drum_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_drum"]
+height = 0.883
+radius = 0.295
+
+[node name="DebrisOilDrum" type="RigidBody3D"]
+collision_layer = 4
+collision_mask = 7
+mass = 11.0
+continuous_cd = true
+linear_damp = 0.28
+angular_damp = 0.58
+script = ExtResource("1_debris")
+debris_type = 3
+item_category = 3
+weight_class = 2
+display_name = "危险油桶"
+score_value = 120
+material_sfx = "metal"
+counts_for_cleanup = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CylinderShape3D_drum")
+
+[node name="Model" parent="." instance=ExtResource("2_drum_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4415, 0)

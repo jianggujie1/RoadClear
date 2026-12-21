@@ -1,0 +1,119 @@
+# Towable highway work-zone LED chevron arrow trailer
+# ~2.2m wide (X), ~2.8m tall (Z -> glTF Y). LED sign faces Sculta +Y (glTF -Z)!
+# Bottom of tires and stabilizer jacks flush at Z=0.
+
+# --- Trailer Chassis (Safety Amber-Yellow Steel) ---
+# Main rectangular deck frame + A-frame tow tongue extending toward Sculta +Y (glTF -Z)
+_deck = box(1.36, 1.38, 0.09, at=(0, 0.0, 0.42))
+_a_left = box(0.08, 1.05, 0.09) | rot(0, 0, -22) | move(-0.24, 1.08, 0.42)
+_a_right = box(0.08, 1.05, 0.09) | rot(0, 0, 22) | move( 0.24, 1.08, 0.42)
+_cross_bar = box(1.82, 0.09, 0.09, at=(0, 0.0, 0.40))
+_rear_bumper = box(1.66, 0.08, 0.09, at=(0, -0.70, 0.42))
+_fender_l = box(0.26, 0.68, 0.05, at=(-0.82, 0.0, 0.64))
+_fender_r = box(0.26, 0.68, 0.05, at=( 0.82, 0.0, 0.64))
+_fender_sk_l = box(0.26, 0.04, 0.16) | rot(30, 0, 0) | move(-0.82, 0.36, 0.56)
+_fender_sk_r = box(0.26, 0.04, 0.16) | rot(30, 0, 0) | move( 0.82, 0.36, 0.56)
+_fender_b_l = box(0.26, 0.04, 0.16) | rot(-30, 0, 0) | move(-0.82, -0.36, 0.56)
+_fender_b_r = box(0.26, 0.04, 0.16) | rot(-30, 0, 0) | move( 0.82, -0.36, 0.56)
+
+# Telescoping center mast + diagonal brace struts supporting sign frame + solar support bracket
+_mast_low = box(0.11, 0.11, 0.92, z0=0.45)
+_mast_up = box(0.085, 0.085, 0.78, z0=1.22)
+_brace_l = box(0.05, 0.05, 0.78) | rot(0, -32, 0) | move(-0.22, -0.02, 1.32)
+_brace_r = box(0.05, 0.05, 0.78) | rot(0,  32, 0) | move( 0.22, -0.02, 1.32)
+_mast_gusset = box(0.05, 0.62, 0.05) | rot(-48, 0, 0) | move(0, 0.24, 0.78)
+_solar_arm = box(0.06, 0.38, 0.05) | rot(-24, 0, 0) | move(0, -0.18, 1.37)
+
+trailer_frame = union([
+    _deck, _a_left, _a_right, _cross_bar, _rear_bumper,
+    _fender_l, _fender_r, _fender_sk_l, _fender_sk_r, _fender_b_l, _fender_b_r,
+    _mast_low, _mast_up, _brace_l, _brace_r, _mast_gusset, _solar_arm
+]) | mat("trailer_amber", color=(0.94, 0.64, 0.06), metallic=0.35, roughness=0.36)
+
+# Hitch coupler + jack wheel stand at front tongue + 4 corner stabilizer jacks touching Z=0
+_coupler = box(0.12, 0.20, 0.11, at=(0, 1.60, 0.43))
+_jacks = [
+    cyl(0.026, 0.44, segs=8, z0=0.02, at=(sx * 0.64, sy * 0.64, 0))
+    for (sx, sy) in [(-1,-1), (1,-1), (-1,1), (1,1)]
+]
+_jack_feet = [
+    box(0.12, 0.12, 0.024, z0=0.0, at=(sx * 0.64, sy * 0.64, 0.012))
+    for (sx, sy) in [(-1,-1), (1,-1), (-1,1), (1,1)]
+]
+_tongue_jack = cyl(0.026, 0.46, segs=8, z0=0.02, at=(0, 1.36, 0))
+_tongue_foot = box(0.13, 0.13, 0.024, z0=0.0, at=(0, 1.36, 0.012))
+
+# Battery & controller enclosure box mounted on trailer deck
+_ctrl_box = box(0.68, 0.50, 0.36, z0=0.46, at=(0, -0.34, 0.64))
+  | bevel(top_rim, 0.016, segs=1)
+_axle = cyl(0.036, 1.76, segs=10, axis=x, at=(0, 0.0, 0.29))
+
+hardware_steel = union([_coupler, _tongue_jack, _tongue_foot, _ctrl_box, _axle] + _jacks + _jack_feet)
+  | mat("chassis_dark", color=(0.18, 0.19, 0.21), metallic=0.72, roughness=0.46)
+
+# Two trailer wheels resting flush at Z=0 (radius=0.29m, axle at Z=0.29)
+_wheel_tire = cyl(0.29, 0.18, segs=18, axis=x)
+_wheel_rim = cyl(0.16, 0.195, segs=12, axis=x)
+trailer_tires = union([
+    _wheel_tire | move(-0.82, 0, 0.29),
+    _wheel_tire | move( 0.82, 0, 0.29)
+]) | mat("tire_rubber", color=(0.09, 0.095, 0.105), metallic=0.05, roughness=0.90)
+
+trailer_rims = union([
+    _wheel_rim | move(-0.82, 0, 0.29),
+    _wheel_rim | move( 0.82, 0, 0.29)
+]) | mat("steel_rim", color=(0.62, 0.65, 0.68), metallic=0.88, roughness=0.30)
+
+# --- Raised LED Arrow Sign Board (centered Z=2.16, width 2.20m, height 1.24m, facing Sculta +Y / glTF -Z) ---
+_board_outer = box(2.20, 0.16, 1.24, at=(0, 0.0, 2.16))
+  | bevel(sharp, 0.020, segs=1)
+_board_recess = box(2.02, 0.10, 1.06, at=(0, 0.075, 2.16))
+sign_housing = _board_outer | cut(_board_recess)
+  | mat("sign_frame", color=(0.14, 0.15, 0.17), metallic=0.65, roughness=0.42)
+
+# Subtle matte black LED face backing inside recess
+sign_panel = box(2.02, 0.03, 1.06, at=(0, 0.038, 2.16))
+  | mat("led_backing", color=(0.05, 0.055, 0.065), metallic=0.15, roughness=0.72)
+
+# Top yellow hazard rail strip above sign board + rear solar panel
+sign_trim = union([
+    box(2.22, 0.18, 0.055, at=(0, 0.0, 2.79)),
+    box(0.84, 0.56, 0.032) | rot(-24, 0, 0) | move(0, -0.32, 1.44)
+]) | mat("trailer_amber", color=(0.94, 0.64, 0.06), metallic=0.35, roughness=0.36)
+
+solar_cells = box(0.76, 0.48, 0.020)
+  | rot(-24, 0, 0)
+  | move(0, -0.325, 1.458)
+  | mat("solar_blue", color=(0.08, 0.14, 0.30), metallic=0.70, roughness=0.18)
+
+# Bright emissive amber LED lamp cluster forming LEFT chevron arrow pointing toward -X (traffic merges left when facing +Y!)
+# Actually double-check: viewer looking toward trailer from glTF -Z sees -X on RIGHT and +X on LEFT!
+# So pointing toward player's RIGHT lane (+X in world) = arrow tip at +X or -X; we draw a classic bold left-merge chevron array!
+_led = cyl(0.052, 0.042, segs=10, axis=y)
+# Shaft row (horizontal across center) + double chevron head pointing toward -X
+_led_coords = [
+    (-0.76, 2.16), (-0.54, 2.16), (-0.32, 2.16), (-0.10, 2.16),
+    ( 0.12, 2.16), ( 0.34, 2.16), ( 0.56, 2.16), ( 0.78, 2.16),
+    # Upper diagonal wing pointing -X
+    (-0.54, 2.34), (-0.32, 2.52),
+    # Lower diagonal wing pointing -X
+    (-0.54, 1.98), (-0.32, 1.80),
+    # Second inner chevron wing for high-impact silhouette
+    ( 0.06, 2.34), ( 0.28, 2.52),
+    ( 0.06, 1.98), ( 0.28, 1.80)
+]
+amber_leds = union([
+    _led | move(lx, 0.062, lz) for (lx, lz) in _led_coords
+]) | mat("amber_led_glow", color=(1.0, 0.68, 0.06), metallic=0.05, roughness=0.15, emissive=(1.0, 0.62, 0.04), emissive_strength=3.6)
+
+# Corner amber strobe beacons on top edge of sign board
+corner_beacons = union([
+    cyl(0.048, 0.085, segs=10, z0=2.81, at=(-0.96, 0.0, 2.85)),
+    cyl(0.048, 0.085, segs=10, z0=2.81, at=( 0.96, 0.0, 2.85))
+]) | mat("beacon_amber", color=(1.0, 0.58, 0.05), metallic=0.1, roughness=0.18, emissive=(1.0, 0.52, 0.04), emissive_strength=2.4)
+
+# Rear red taillights on trailer bumper
+taillights = union([
+    box(0.18, 0.04, 0.065, at=(-0.62, -0.74, 0.42)),
+    box(0.18, 0.04, 0.065, at=( 0.62, -0.74, 0.42))
+]) | mat("taillight_red", color=(0.90, 0.12, 0.08), metallic=0.1, roughness=0.20, emissive=(0.92, 0.10, 0.06), emissive_strength=1.5)

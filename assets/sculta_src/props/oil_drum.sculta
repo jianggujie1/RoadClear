@@ -1,0 +1,61 @@
+# 55-gallon industrial steel hazard drum (~0.58m diameter, ~0.88m tall)
+# Bottom flush at Z=0, centered X/Y. Rolled reinforcement ribs, recessed lid, bung caps, hazard stripe.
+
+drum_body = revolve([
+    (0.000, 0.000),
+    (0.285, 0.000),
+    (0.292, 0.012),
+    (0.292, 0.024),
+    (0.282, 0.032),
+    (0.282, 0.270),
+    (0.294, 0.282),
+    (0.294, 0.300),
+    (0.282, 0.312),
+    (0.282, 0.568),
+    (0.294, 0.580),
+    (0.294, 0.598),
+    (0.282, 0.610),
+    (0.282, 0.848),
+    (0.294, 0.858),
+    (0.294, 0.876),
+    (0.282, 0.880),
+    (0.270, 0.880),
+    (0.264, 0.854),
+    (0.000, 0.854)
+], segs=18)
+  | mat("drum_blue", color=(0.14, 0.26, 0.42), metallic=0.65, roughness=0.42)
+
+# Center high-vis hazard warning band between the two rolled ribs
+warning_band = revolve([
+    (0.281, 0.314),
+    (0.286, 0.314),
+    (0.286, 0.566),
+    (0.281, 0.566),
+    (0.281, 0.314)
+], segs=18)
+  | mat("hazard_yellow", color=(0.94, 0.72, 0.08), metallic=0.20, roughness=0.38)
+
+# Black hazard diamond/stripes wrapped subtly on band
+_stripe = box(0.11, 0.018, 0.11)
+_stripes = [
+    _stripe | rot(0, 45, i * 90.0) | move(0.284 * sin(i * pi / 2.0), -0.284 * cos(i * pi / 2.0), 0.440)
+    for i in range(4)
+]
+hazard_marks = union(_stripes)
+  | mat("hazard_black", color=(0.08, 0.085, 0.095), metallic=0.1, roughness=0.50)
+
+# Rolled steel chime rings (slightly darker brushed steel highlight)
+chime_rings = union([
+    pipe(0.295, 0.278, 0.022, segs=18, z0=0.002),
+    pipe(0.296, 0.278, 0.020, segs=18, z0=0.858)
+]) | mat("drum_steel", color=(0.36, 0.39, 0.43), metallic=0.86, roughness=0.35)
+
+# Top bung caps (2-inch large cap + 3/4-inch vent plug)
+bung_large = cyl(0.036, 0.022, segs=12, z0=0.852)
+  | add(box(0.044, 0.012, 0.014, at=(0, 0, 0.876)))
+  | move(0.165, 0.0, 0)
+  | mat("bung_metal", color=(0.68, 0.71, 0.75), metallic=0.92, roughness=0.26)
+
+bung_small = cyl(0.022, 0.018, segs=6, z0=0.852)
+  | move(-0.165, 0.06, 0)
+  | mat("bung_red", color=(0.78, 0.16, 0.10), metallic=0.45, roughness=0.38)

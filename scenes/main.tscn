@@ -1,4 +1,4 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/game_manager.gd" id="1_gm"]
 [ext_resource type="Script" path="res://scripts/warning_light.gd" id="2_warn"]
@@ -7,178 +7,459 @@
 [ext_resource type="PackedScene" path="res://scenes/debris_cone.tscn" id="5_cone"]
 [ext_resource type="PackedScene" path="res://scenes/debris_crate.tscn" id="6_crate"]
 [ext_resource type="PackedScene" path="res://scenes/road_barrier.tscn" id="7_barrier"]
-[ext_resource type="PackedScene" path="res://assets/models/tire.glb" id="8_tire_model"]
+[ext_resource type="PackedScene" path="res://scenes/debris_oil_drum.tscn" id="8_drum"]
 [ext_resource type="Script" path="res://scripts/sfx_controller.gd" id="9_sfx"]
 [ext_resource type="PackedScene" path="res://scenes/spill_patch.tscn" id="10_spill"]
 [ext_resource type="PackedScene" path="res://scenes/cone_slot.tscn" id="11_cone_slot"]
 [ext_resource type="Script" path="res://scripts/traffic_spawner.gd" id="12_traffic"]
+[ext_resource type="PackedScene" path="res://scenes/debris_bumper.tscn" id="13_bumper"]
+[ext_resource type="PackedScene" path="res://scenes/debris_triangle.tscn" id="14_triangle"]
+[ext_resource type="PackedScene" path="res://assets/models/tow_truck.glb" id="15_tow_truck"]
+[ext_resource type="PackedScene" path="res://assets/models/guardrail_segment.glb" id="16_guardrail"]
+[ext_resource type="PackedScene" path="res://assets/models/highway_lamp.glb" id="17_lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/arrow_board.glb" id="18_arrow_board"]
+[ext_resource type="PackedScene" path="res://assets/models/crashed_sedan.glb" id="19_crashed_sedan"]
+[ext_resource type="PackedScene" path="res://scenes/traffic_vehicle.tscn" id="20_traffic_sedan"]
+[ext_resource type="PackedScene" path="res://scenes/traffic_suv.tscn" id="21_traffic_suv"]
+[ext_resource type="PackedScene" path="res://scenes/traffic_box_truck.tscn" id="22_traffic_box_truck"]
+[ext_resource type="Shader" path="res://shaders/wet_asphalt.gdshader" id="23_asphalt_sh"]
+[ext_resource type="Shader" path="res://shaders/hazard_glow.gdshader" id="24_hazard_sh"]
+[ext_resource type="Shader" path="res://shaders/beacon_cone.gdshader" id="25_beacon_sh"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_night"]
+sky_top_color = Color(0.022, 0.038, 0.088, 1)
+sky_horizon_color = Color(0.075, 0.108, 0.185, 1)
+sky_curve = 0.24
+ground_bottom_color = Color(0.016, 0.024, 0.044, 1)
+ground_horizon_color = Color(0.055, 0.082, 0.142, 1)
+ground_curve = 0.2
+sun_angle_max = 12.0
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("ProceduralSkyMaterial_night")
+radiance_size = 1
 
 [sub_resource type="Environment" id="Environment_night"]
-background_mode = 1
-background_color = Color(0.018, 0.028, 0.06, 1)
+background_mode = 2
+sky = SubResource("Sky_night")
 ambient_light_source = 2
-ambient_light_color = Color(0.13, 0.18, 0.29, 1)
-ambient_light_energy = 0.36
-tonemap_mode = 2
+ambient_light_color = Color(0.18, 0.25, 0.4, 1)
+ambient_light_energy = 0.64
+tonemap_mode = 3
+tonemap_exposure = 1.12
 fog_enabled = true
 fog_mode = 0
-fog_light_color = Color(0.03, 0.045, 0.09, 1)
+fog_light_color = Color(0.058, 0.085, 0.148, 1)
 fog_light_energy = 1.0
-fog_density = 0.028
+fog_density = 0.018
+fog_sky_affect = 0.48
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_asphalt"]
-albedo_color = Color(0.09, 0.095, 0.115, 1)
-metallic = 0.08
-roughness = 0.32
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_asphalt"]
+render_priority = 0
+shader = ExtResource("23_asphalt_sh")
+shader_parameter/base_color = Color(0.068, 0.076, 0.095, 1)
+shader_parameter/wet_tint = Color(0.028, 0.038, 0.056, 1)
+shader_parameter/grime_color = Color(0.095, 0.088, 0.076, 1)
+shader_parameter/lane_line_color = Color(0.86, 0.85, 0.78, 1)
+shader_parameter/wetness = 0.76
+shader_parameter/puddle_amount = 0.48
+shader_parameter/puddle_scale = 0.22
+shader_parameter/roughness_dry = 0.64
+shader_parameter/roughness_wet = 0.14
+shader_parameter/specular_level = 0.48
+shader_parameter/uv_scale = 0.65
+shader_parameter/grain_strength = 0.032
+shader_parameter/normal_strength = 0.075
+shader_parameter/skid_strength = 0.42
+shader_parameter/edge_grime = 0.46
+shader_parameter/rain_ripple_strength = 0.12
+shader_parameter/lane_overlay_strength = 0.0
+shader_parameter/road_width = 12.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_road"]
-material = SubResource("StandardMaterial3D_asphalt")
-size = Vector3(12, 0.2, 50)
+material = SubResource("ShaderMaterial_asphalt")
+size = Vector3(12, 0.2, 160)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_road"]
-size = Vector3(12, 0.2, 50)
+size = Vector3(14, 0.2, 160)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shoulder"]
+albedo_color = Color(0.065, 0.07, 0.078, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoulder"]
+material = SubResource("StandardMaterial3D_shoulder")
+size = Vector3(12, 0.24, 160)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_curb"]
+albedo_color = Color(0.2, 0.21, 0.23, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_curb"]
+material = SubResource("StandardMaterial3D_curb")
+size = Vector3(0.45, 0.14, 160)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lane"]
-albedo_color = Color(0.88, 0.88, 0.84, 1)
-roughness = 0.42
+albedo_color = Color(0.86, 0.85, 0.78, 1)
+roughness = 0.34
 
 [sub_resource type="BoxMesh" id="BoxMesh_edge_line"]
 material = SubResource("StandardMaterial3D_lane")
-size = Vector3(0.16, 0.015, 49)
+size = Vector3(0.16, 0.012, 158)
 
 [sub_resource type="BoxMesh" id="BoxMesh_center_dash"]
 material = SubResource("StandardMaterial3D_lane")
-size = Vector3(0.16, 0.015, 2.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guardrail"]
-albedo_color = Color(0.55, 0.58, 0.62, 1)
-metallic = 0.5
-roughness = 0.34
-
-[sub_resource type="BoxMesh" id="BoxMesh_rail_beam"]
-material = SubResource("StandardMaterial3D_guardrail")
-size = Vector3(0.16, 0.32, 50)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rail_post"]
-material = SubResource("StandardMaterial3D_guardrail")
-size = Vector3(0.12, 0.85, 0.12)
+size = Vector3(0.16, 0.012, 2.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rail_wall"]
-size = Vector3(0.4, 1.5, 50)
+size = Vector3(0.45, 2.0, 120)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_end_barrier"]
-albedo_color = Color(0.32, 0.34, 0.37, 1)
-roughness = 0.85
+[sub_resource type="BoxShape3D" id="BoxShape3D_end_wall"]
+size = Vector3(14, 2.5, 0.6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_end_barrier"]
-material = SubResource("StandardMaterial3D_end_barrier")
-size = Vector3(12, 0.65, 0.45)
+[sub_resource type="CylinderMesh" id="CylinderMesh_lamp_halo"]
+top_radius = 0.24
+bottom_radius = 3.2
+height = 7.0
+radial_segments = 18
+rings = 1
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_end_barrier"]
-size = Vector3(12.8, 1.5, 0.6)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lamp_halo"]
+render_priority = 1
+shader = ExtResource("25_beacon_sh")
+shader_parameter/beam_color = Color(1, 0.72, 0.32, 1)
+shader_parameter/opacity = 0.13
+shader_parameter/energy = 1.35
+shader_parameter/axial_fade_power = 2.1
+shader_parameter/top_fade = 0.06
+shader_parameter/edge_softness = 2.2
+shader_parameter/flicker_amount = 0.03
+shader_parameter/flicker_speed = 6.0
+shader_parameter/mist_strength = 0.16
+shader_parameter/flip_axial = false
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pole"]
-albedo_color = Color(0.24, 0.26, 0.29, 1)
-metallic = 0.4
-roughness = 0.6
+[sub_resource type="CylinderMesh" id="CylinderMesh_strobe_halo"]
+top_radius = 0.16
+bottom_radius = 0.92
+height = 0.85
+radial_segments = 16
+rings = 1
+cap_top = false
+cap_bottom = false
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_pole"]
-material = SubResource("StandardMaterial3D_pole")
-top_radius = 0.055
-bottom_radius = 0.065
-height = 1.35
-radial_segments = 10
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_amber_halo"]
+render_priority = 1
+shader = ExtResource("25_beacon_sh")
+shader_parameter/beam_color = Color(1, 0.62, 0.08, 1)
+shader_parameter/opacity = 0.11
+shader_parameter/energy = 1.45
+shader_parameter/axial_fade_power = 3.2
+shader_parameter/top_fade = 0.14
+shader_parameter/edge_softness = 3.2
+shader_parameter/flicker_amount = 0.0
+shader_parameter/flicker_speed = 8.0
+shader_parameter/mist_strength = 0.12
+shader_parameter/flip_axial = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rb_halo"]
+render_priority = 1
+shader = ExtResource("25_beacon_sh")
+shader_parameter/beam_color = Color(1, 0.16, 0.14, 1)
+shader_parameter/opacity = 0.12
+shader_parameter/energy = 1.5
+shader_parameter/axial_fade_power = 3.2
+shader_parameter/top_fade = 0.14
+shader_parameter/edge_softness = 3.2
+shader_parameter/flicker_amount = 0.0
+shader_parameter/flicker_speed = 8.0
+shader_parameter/mist_strength = 0.12
+shader_parameter/flip_axial = false
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_arrow_trailer"]
+size = Vector3(2.22, 2.8, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_berm"]
+albedo_color = Color(0.032, 0.044, 0.042, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_berm"]
+material = SubResource("StandardMaterial3D_berm")
+size = Vector3(14, 2.6, 160)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pine_bark"]
+albedo_color = Color(0.055, 0.042, 0.032, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pine_leaf"]
+albedo_color = Color(0.03, 0.058, 0.048, 1)
+roughness = 0.92
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pine_trunk"]
+material = SubResource("StandardMaterial3D_pine_bark")
+top_radius = 0.14
+bottom_radius = 0.22
+height = 2.2
+radial_segments = 6
 rings = 1
 
-[sub_resource type="BoxMesh" id="BoxMesh_pole_base"]
-material = SubResource("StandardMaterial3D_pole")
-size = Vector3(0.45, 0.12, 0.45)
+[sub_resource type="CylinderMesh" id="CylinderMesh_pine_tier1"]
+material = SubResource("StandardMaterial3D_pine_leaf")
+top_radius = 0.25
+bottom_radius = 1.75
+height = 2.2
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pine_tier2"]
+material = SubResource("StandardMaterial3D_pine_leaf")
+top_radius = 0.2
+bottom_radius = 1.35
+height = 1.9
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pine_tier3"]
+material = SubResource("StandardMaterial3D_pine_leaf")
+top_radius = 0.05
+bottom_radius = 0.9
+height = 1.5
+radial_segments = 7
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gantry_steel"]
+albedo_color = Color(0.18, 0.2, 0.24, 1)
+metallic = 0.45
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_gantry_post"]
+material = SubResource("StandardMaterial3D_gantry_steel")
+size = Vector3(0.42, 7.6, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gantry_beam"]
+material = SubResource("StandardMaterial3D_gantry_steel")
+size = Vector3(14.8, 0.55, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sign_green"]
+albedo_color = Color(0.05, 0.22, 0.14, 1)
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_board"]
+material = SubResource("StandardMaterial3D_sign_green")
+size = Vector3(6.6, 1.85, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sign_strip"]
+shading_mode = 0
+albedo_color = Color(0.84, 0.9, 0.86, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sign_strip"]
+material = SubResource("StandardMaterial3D_sign_strip")
+size = Vector3(4.8, 0.14, 0.04)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_amber_bulb"]
-albedo_color = Color(1, 0.65, 0.08, 1)
-roughness = 0.25
+albedo_color = Color(1, 0.68, 0.12, 1)
 emission_enabled = true
-emission = Color(1, 0.58, 0.05, 1)
-emission_energy_multiplier = 3.0
+emission = Color(1, 0.58, 0.06, 1)
+emission_energy_multiplier = 4.2
+roughness = 0.2
 
-[sub_resource type="SphereMesh" id="SphereMesh_amber_bulb"]
+[sub_resource type="SphereMesh" id="SphereMesh_beacon_bulb"]
 material = SubResource("StandardMaterial3D_amber_bulb")
-radius = 0.16
-height = 0.32
-radial_segments = 16
-rings = 8
+radius = 0.095
+height = 0.19
+radial_segments = 12
+rings = 6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truck_cab"]
-albedo_color = Color(0.86, 0.44, 0.08, 1)
-roughness = 0.45
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_red_bulb"]
+albedo_color = Color(1, 0.14, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.14, 0.1, 1)
+emission_energy_multiplier = 4.2
+roughness = 0.2
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truck_bed"]
-albedo_color = Color(0.28, 0.31, 0.35, 1)
-metallic = 0.35
-roughness = 0.6
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blue_bulb"]
+albedo_color = Color(0.18, 0.48, 1, 1)
+emission_enabled = true
+emission = Color(0.16, 0.46, 1, 1)
+emission_energy_multiplier = 4.2
+roughness = 0.2
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_truck_glass"]
-albedo_color = Color(0.08, 0.11, 0.16, 1)
-metallic = 0.2
-roughness = 0.15
+[sub_resource type="SphereMesh" id="SphereMesh_red_bulb"]
+material = SubResource("StandardMaterial3D_red_bulb")
+radius = 0.085
+height = 0.17
+radial_segments = 10
+rings = 6
 
-[sub_resource type="BoxMesh" id="BoxMesh_truck_cab"]
-material = SubResource("StandardMaterial3D_truck_cab")
-size = Vector3(2.3, 1.75, 1.9)
+[sub_resource type="SphereMesh" id="SphereMesh_blue_bulb"]
+material = SubResource("StandardMaterial3D_blue_bulb")
+radius = 0.085
+height = 0.17
+radial_segments = 10
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_drop_zone"]
+render_priority = 1
+shader = ExtResource("24_hazard_sh")
+shader_parameter/glow_color = Color(0.28, 1, 0.62, 0.88)
+shader_parameter/secondary_color = Color(0.08, 0.42, 0.28, 0.22)
+shader_parameter/scroll_speed = 0.9
+shader_parameter/pulse_speed = 3.2
+shader_parameter/stripe_density = 7.0
+shader_parameter/stripe_duty = 0.42
+shader_parameter/border_width = 0.065
+shader_parameter/edge_fade = 0.04
+shader_parameter/fresnel_power = 1.4
+shader_parameter/intensity = 1.4
+shader_parameter/fill_alpha = 0.2
+shader_parameter/chevron_mode = true
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_drop_zone"]
+material = SubResource("ShaderMaterial_drop_zone")
+size = Vector2(2.12, 3.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_truck_cab"]
-size = Vector3(2.3, 1.75, 1.9)
-
-[sub_resource type="BoxMesh" id="BoxMesh_truck_glass"]
-material = SubResource("StandardMaterial3D_truck_glass")
-size = Vector3(2.05, 0.65, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bed_floor"]
-material = SubResource("StandardMaterial3D_truck_bed")
-size = Vector3(2.4, 0.24, 3.8)
+size = Vector3(2.24, 1.72, 2.04)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bed_floor"]
-size = Vector3(2.4, 0.24, 3.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bed_side"]
-material = SubResource("StandardMaterial3D_truck_bed")
-size = Vector3(0.16, 0.65, 3.8)
+size = Vector3(2.4, 0.24, 4.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bed_side"]
-size = Vector3(0.16, 0.65, 3.8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bed_front"]
-material = SubResource("StandardMaterial3D_truck_bed")
-size = Vector3(2.08, 0.65, 0.16)
+size = Vector3(0.14, 0.56, 4.06)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bed_front"]
-size = Vector3(2.08, 0.65, 0.16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bed_rear"]
-material = SubResource("StandardMaterial3D_truck_bed")
-size = Vector3(2.08, 0.32, 0.16)
+size = Vector3(2.18, 1.15, 0.16)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bed_rear"]
-size = Vector3(2.08, 0.32, 0.16)
+size = Vector3(2.18, 0.22, 0.14)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_collection_zone"]
-size = Vector3(2, 0.9, 3.4)
+size = Vector3(2.18, 1.04, 3.86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crashed_sedan"]
+size = Vector3(2.04, 1.42, 4.62)
+
+[sub_resource type="Gradient" id="Gradient_smoke_tex"]
+offsets = PackedFloat32Array(0, 0.35, 0.72, 1)
+colors = PackedColorArray(0.76, 0.8, 0.86, 0.36, 0.62, 0.67, 0.75, 0.2, 0.45, 0.5, 0.58, 0.06, 0.4, 0.45, 0.52, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_smoke"]
+gradient = SubResource("Gradient_smoke_tex")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.95, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_smoke_puff"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("GradientTexture2D_smoke")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_smoke_puff"]
+material = SubResource("StandardMaterial3D_smoke_puff")
+size = Vector2(0.95, 0.95)
+
+[sub_resource type="Gradient" id="Gradient_smoke_fade"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(0.85, 0.88, 0.94, 0, 0.85, 0.88, 0.94, 0.85, 0.7, 0.75, 0.84, 0.45, 0.55, 0.62, 0.72, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_work_halo"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+albedo_color = Color(0.92, 0.96, 1, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_work_glow"]
+material = SubResource("StandardMaterial3D_work_halo")
+size = Vector3(0.18, 0.08, 0.04)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_card"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.075, 0.12, 0.78)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.72, 0.18, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_status_card"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.075, 0.12, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 3
+border_width_bottom = 1
+border_color = Color(0.36, 0.68, 0.96, 0.68)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dispatch_bar"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.04, 0.06, 0.1, 0.74)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 2
+border_width_bottom = 1
+border_color = Color(0.45, 0.62, 0.86, 0.45)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settlement"]
-content_margin_left = 28.0
+content_margin_left = 30.0
 content_margin_top = 24.0
-content_margin_right = 28.0
+content_margin_right = 30.0
 content_margin_bottom = 24.0
-bg_color = Color(0.06, 0.08, 0.13, 0.92)
+bg_color = Color(0.05, 0.072, 0.12, 0.94)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.38, 0.95, 0.62, 0.85)
+border_color = Color(0.38, 0.95, 0.62, 0.88)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_restart_btn"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.18, 0.56, 0.36, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.48, 1, 0.68, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="Main" type="Node3D"]
 
@@ -186,9 +467,9 @@ corner_radius_bottom_left = 14
 environment = SubResource("Environment_night")
 
 [node name="MoonLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.642788, 0.766044, 0, -0.766044, 0.642788, 0, 15, 0)
-light_color = Color(0.54, 0.68, 0.94, 1)
-light_energy = 0.32
+transform = Transform3D(0.939693, -0.219846, 0.262003, 0, 0.766044, 0.642788, -0.34202, -0.604023, 0.719846, 0, 22, 0)
+light_color = Color(0.6, 0.76, 1, 1)
+light_energy = 0.58
 shadow_enabled = true
 
 [node name="RoadEnvironment" type="Node3D" parent="."]
@@ -204,241 +485,1079 @@ mesh = SubResource("BoxMesh_road")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RoadEnvironment/RoadSurface"]
 shape = SubResource("BoxShape3D_road")
 
+[node name="ShoulderLeft" type="MeshInstance3D" parent="RoadEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, -0.12, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shoulder")
+
+[node name="ShoulderRight" type="MeshInstance3D" parent="RoadEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, -0.12, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shoulder")
+
+[node name="CurbLeft" type="MeshInstance3D" parent="RoadEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.12, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_curb")
+
+[node name="CurbRight" type="MeshInstance3D" parent="RoadEnvironment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.12, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_curb")
+
 [node name="LaneMarkings" type="Node3D" parent="RoadEnvironment"]
 
 [node name="EdgeLineLeft" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 0.008, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 0.009, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_edge_line")
 
 [node name="EdgeLineRight" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 0.008, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 0.009, 0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_edge_line")
 
-[node name="Dash01" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -22.5)
+[node name="Dash_01" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -75.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash02" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -17.5)
+[node name="Dash_02" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -69.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash03" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -12.5)
+[node name="Dash_03" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -63.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash04" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -7.5)
+[node name="Dash_04" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -57.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash05" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, -2.5)
+[node name="Dash_05" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -51.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash06" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 2.5)
+[node name="Dash_06" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -45.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash07" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 7.5)
+[node name="Dash_07" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -39.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash08" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 12.5)
+[node name="Dash_08" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -33.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash09" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 17.5)
+[node name="Dash_09" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -27.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
-
-[node name="Dash10" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 22.5)
+[node name="Dash_10" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -21.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_11" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -15.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_12" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -9.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_13" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, -3.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_14" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 3.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_15" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 9.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_16" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 15.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_17" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 21.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_18" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 27.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_19" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 33.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_20" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 39.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_21" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 45.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_22" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 51.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_23" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 57.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_24" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 63.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_25" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 69.0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_center_dash")
+[node name="Dash_26" type="MeshInstance3D" parent="RoadEnvironment/LaneMarkings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.009, 75.0)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_center_dash")
 
 [node name="Guardrails" type="StaticBody3D" parent="RoadEnvironment"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="LeftBeam" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0.72, 0)
-mesh = SubResource("BoxMesh_rail_beam")
-
-[node name="RightBeam" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0.72, 0)
-mesh = SubResource("BoxMesh_rail_beam")
-
-[node name="LeftPost1" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, -20)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="LeftPost2" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, -12)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="LeftPost3" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, -4)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="LeftPost4" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, 4)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="LeftPost5" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, 12)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="LeftPost6" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.14, 0.425, 20)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="RightPost1" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, -20)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="RightPost2" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, -12)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="RightPost3" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, -4)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="RightPost4" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, 4)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="RightPost5" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, 12)
-mesh = SubResource("BoxMesh_rail_post")
-
-[node name="RightPost6" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.14, 0.425, 20)
-mesh = SubResource("BoxMesh_rail_post")
-
 [node name="LeftRailCollider" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.0, 0)
 shape = SubResource("BoxShape3D_rail_wall")
 
 [node name="RightRailCollider" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.0, 0)
 shape = SubResource("BoxShape3D_rail_wall")
 
-[node name="NorthBarrierMesh" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.325, -24.75)
-mesh = SubResource("BoxMesh_end_barrier")
+[node name="NorthBoundaryWall" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -26.5)
+shape = SubResource("BoxShape3D_end_wall")
 
-[node name="SouthBarrierMesh" type="MeshInstance3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.325, 24.75)
-mesh = SubResource("BoxMesh_end_barrier")
+[node name="SouthBoundaryWall" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 22.5)
+shape = SubResource("BoxShape3D_end_wall")
 
-[node name="NorthBarrierCollider" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -25.0)
-shape = SubResource("BoxShape3D_end_barrier")
+[node name="RailL_01" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -38.0)
+[node name="RailR_01" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -38.0)
+[node name="RailL_02" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -34.0)
+[node name="RailR_02" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -34.0)
+[node name="RailL_03" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -30.0)
+[node name="RailR_03" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -30.0)
+[node name="RailL_04" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -26.0)
+[node name="RailR_04" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -26.0)
+[node name="RailL_05" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -22.0)
+[node name="RailR_05" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -22.0)
+[node name="RailL_06" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -18.0)
+[node name="RailR_06" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -18.0)
+[node name="RailL_07" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -14.0)
+[node name="RailR_07" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -14.0)
+[node name="RailL_08" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -10.0)
+[node name="RailR_08" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -10.0)
+[node name="RailL_09" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -6.0)
+[node name="RailR_09" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -6.0)
+[node name="RailL_10" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, -2.0)
+[node name="RailR_10" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, -2.0)
+[node name="RailL_11" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 2.0)
+[node name="RailR_11" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 2.0)
+[node name="RailL_12" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 6.0)
+[node name="RailR_12" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 6.0)
+[node name="RailL_13" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 10.0)
+[node name="RailR_13" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 10.0)
+[node name="RailL_14" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 14.0)
+[node name="RailR_14" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 14.0)
+[node name="RailL_15" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 18.0)
+[node name="RailR_15" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 18.0)
+[node name="RailL_16" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 22.0)
+[node name="RailR_16" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 22.0)
+[node name="RailL_17" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 26.0)
+[node name="RailR_17" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 26.0)
+[node name="RailL_18" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 30.0)
+[node name="RailR_18" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 30.0)
+[node name="RailL_19" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 34.0)
+[node name="RailR_19" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 34.0)
+[node name="RailL_20" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.05, 0.0, 38.0)
+[node name="RailR_20" parent="RoadEnvironment/Guardrails" instance=ExtResource("16_guardrail")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.05, 0.0, 38.0)
 
-[node name="SouthBarrierCollider" type="CollisionShape3D" parent="RoadEnvironment/Guardrails"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 25.0)
-shape = SubResource("BoxShape3D_end_barrier")
+[node name="HighwayLamps" type="Node3D" parent="RoadEnvironment"]
 
-[node name="AmberWarningBeacon" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -3.5)
+[node name="HighwayLamp_L1" type="Node3D" parent="RoadEnvironment/HighwayLamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.65, 0.0, -30.0)
 
-[node name="PoleBase" type="MeshInstance3D" parent="AmberWarningBeacon"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
-mesh = SubResource("BoxMesh_pole_base")
+[node name="Model" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L1" instance=ExtResource("17_lamp")]
 
-[node name="PoleMesh" type="MeshInstance3D" parent="AmberWarningBeacon"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.735, 0)
-mesh = SubResource("CylinderMesh_pole")
+[node name="SodiumSpot" type="SpotLight3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L1"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 3.8
+spot_range = 17.5
+spot_attenuation = 1.05
+spot_angle = 54.0
+spot_angle_attenuation = 0.65
 
-[node name="BeaconBulb" type="MeshInstance3D" parent="AmberWarningBeacon"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0)
-mesh = SubResource("SphereMesh_amber_bulb")
+[node name="LampHalo" type="MeshInstance3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+[node name="HighwayLamp_R1" type="Node3D" parent="RoadEnvironment/HighwayLamps"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.65, 0.0, -30.0)
 
-[node name="AmberOmniLight" type="OmniLight3D" parent="AmberWarningBeacon" node_paths=PackedStringArray("bulb_mesh")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
-light_color = Color(1, 0.62, 0.08, 1)
-light_energy = 4.5
-omni_range = 20.0
-omni_attenuation = 1.05
-script = ExtResource("2_warn")
-bulb_mesh = NodePath("../BeaconBulb")
+[node name="Model" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R1" instance=ExtResource("17_lamp")]
 
-[node name="UtilityTruck" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 5.5)
+[node name="SodiumSpot" type="SpotLight3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R1"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 3.8
+spot_range = 17.5
+spot_attenuation = 1.05
+spot_angle = 54.0
+spot_angle_attenuation = 0.65
+
+[node name="LampHalo" type="MeshInstance3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+[node name="HighwayLamp_L2" type="Node3D" parent="RoadEnvironment/HighwayLamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.65, 0.0, -10.0)
+
+[node name="Model" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L2" instance=ExtResource("17_lamp")]
+
+[node name="SodiumSpot" type="SpotLight3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L2"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 6.2
+spot_range = 17.5
+spot_attenuation = 1.05
+spot_angle = 54.0
+spot_angle_attenuation = 0.65
+
+[node name="LampHalo" type="MeshInstance3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+[node name="HighwayLamp_R2" type="Node3D" parent="RoadEnvironment/HighwayLamps"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.65, 0.0, -10.0)
+
+[node name="Model" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R2" instance=ExtResource("17_lamp")]
+
+[node name="SodiumSpot" type="SpotLight3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R2"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 6.2
+spot_range = 17.5
+spot_attenuation = 1.05
+spot_angle = 54.0
+spot_angle_attenuation = 0.65
+
+[node name="LampHalo" type="MeshInstance3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+[node name="HighwayLamp_L3" type="Node3D" parent="RoadEnvironment/HighwayLamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.65, 0.0, 10.0)
+
+[node name="Model" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L3" instance=ExtResource("17_lamp")]
+
+[node name="SodiumSpot" type="SpotLight3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L3"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 6.2
+spot_range = 17.5
+spot_attenuation = 1.05
+spot_angle = 54.0
+spot_angle_attenuation = 0.65
+
+[node name="LampHalo" type="MeshInstance3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+[node name="HighwayLamp_R3" type="Node3D" parent="RoadEnvironment/HighwayLamps"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.65, 0.0, 10.0)
+
+[node name="Model" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R3" instance=ExtResource("17_lamp")]
+
+[node name="SodiumSpot" type="SpotLight3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R3"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 6.2
+spot_range = 17.5
+spot_attenuation = 1.05
+spot_angle = 54.0
+spot_angle_attenuation = 0.65
+
+[node name="LampHalo" type="MeshInstance3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+[node name="HighwayLamp_L4" type="Node3D" parent="RoadEnvironment/HighwayLamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -6.65, 0.0, 30.0)
+
+[node name="Model" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L4" instance=ExtResource("17_lamp")]
+
+[node name="SodiumSpot" type="SpotLight3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L4"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 3.8
+spot_range = 17.5
+spot_attenuation = 1.05
+spot_angle = 54.0
+spot_angle_attenuation = 0.65
+
+[node name="LampHalo" type="MeshInstance3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_L4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+[node name="HighwayLamp_R4" type="Node3D" parent="RoadEnvironment/HighwayLamps"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 6.65, 0.0, 30.0)
+
+[node name="Model" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R4" instance=ExtResource("17_lamp")]
+
+[node name="SodiumSpot" type="SpotLight3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R4"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 7.22, 2.09)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 3.8
+spot_range = 17.5
+spot_attenuation = 1.05
+spot_angle = 54.0
+spot_angle_attenuation = 0.65
+
+[node name="LampHalo" type="MeshInstance3D" parent="RoadEnvironment/HighwayLamps/HighwayLamp_R4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 2.09)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_halo")
+material_override = SubResource("ShaderMaterial_lamp_halo")
+
+[node name="OuterScenery" type="Node3D" parent="RoadEnvironment"]
+
+[node name="BermLeft" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, -16.5, 0.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_berm")
+
+[node name="BermRight" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0, 1, 16.5, 0.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_berm")
+
+[node name="OverheadGantry" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -34.0)
+
+[node name="PostL" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 3.8, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gantry_post")
+
+[node name="PostR" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.8, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gantry_post")
+
+[node name="Beam" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gantry_beam")
+
+[node name="SignBoard" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 7.35, 0.34)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sign_board")
+
+[node name="SignStripTop" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 7.72, 0.43)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sign_strip")
+
+[node name="SignStripBot" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/OverheadGantry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 7.12, 0.43)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sign_strip")
+
+[node name="Pine_01" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -11.2, 0.22, -52.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_01"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_02" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, -14.8, 1.012, -46.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_02"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_03" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -10.4, 0.044, -38.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_03"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_04" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -16.2, 1.32, -32.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_04"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_05" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -11.8, 0.352, -24.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_05"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_06" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -15.4, 1.144, -17.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_06"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_07" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.0, 0, 0, 0, 1.0, 0, 0, 0, 1.0, -10.8, 0.132, -9.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_07"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_08" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -14.0, 0.836, -2.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_08"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_09" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -11.5, 0.286, 6.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_09"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_10" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.42, 0, 0, 0, 1.42, 0, 0, 0, 1.42, -15.8, 1.232, 13.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_10"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_11" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -10.6, 0.088, 22.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_11"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_12" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.38, 0, 0, 0, 1.38, 0, 0, 0, 1.38, -14.5, 0.946, 31.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_12"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_13" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -12.0, 0.396, 41.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_13"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_14" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.32, 0, 0, 0, 1.32, 0, 0, 0, 1.32, 11.6, 0.308, -50.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_14"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_15" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.48, 0, 0, 0, 1.48, 0, 0, 0, 1.48, 15.5, 1.166, -42.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_15"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_16" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.02, 0, 0, 0, 1.02, 0, 0, 0, 1.02, 10.8, 0.132, -35.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_16"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_17" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.36, 0, 0, 0, 1.36, 0, 0, 0, 1.36, 16.0, 1.276, -27.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_17"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_18" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.18, 0, 0, 0, 1.18, 0, 0, 0, 1.18, 11.4, 0.264, -20.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_18"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_19" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.44, 0, 0, 0, 1.44, 0, 0, 0, 1.44, 15.2, 1.1, -12.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_19"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_20" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(0.98, 0, 0, 0, 0.98, 0, 0, 0, 0.98, 10.9, 0.154, -4.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_20"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_21" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.28, 0, 0, 0, 1.28, 0, 0, 0, 1.28, 14.6, 0.968, 3.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_21"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_22" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 12.2, 0.44, 11.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_22"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_23" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.46, 0, 0, 0, 1.46, 0, 0, 0, 1.46, 16.4, 1.364, 19.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_24" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.08, 0, 0, 0, 1.08, 0, 0, 0, 1.08, 11.2, 0.22, 28.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_24"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+[node name="Pine_25" type="Node3D" parent="RoadEnvironment/OuterScenery"]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 15.0, 1.056, 38.0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_trunk")
+
+[node name="Tier1" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier1")
+
+[node name="Tier2" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier2")
+
+[node name="Tier3" type="MeshInstance3D" parent="RoadEnvironment/OuterScenery/Pine_25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pine_tier3")
+
+[node name="ArrowBoardTrailer" type="StaticBody3D" parent="."]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 3.85, 0.0, 16.5)
 collision_layer = 1
 collision_mask = 0
 
-[node name="CabMesh" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -2.0)
-mesh = SubResource("BoxMesh_truck_cab")
+[node name="Model" parent="ArrowBoardTrailer" instance=ExtResource("18_arrow_board")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArrowBoardTrailer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.45)
+shape = SubResource("BoxShape3D_arrow_trailer")
+
+[node name="ArrowBeaconL" type="OmniLight3D" parent="ArrowBoardTrailer" node_paths=PackedStringArray("bulb_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 2.94, 0)
+light_color = Color(1, 0.68, 0.1, 1)
+light_energy = 4.0
+omni_range = 14.0
+omni_attenuation = 1.15
+script = ExtResource("2_warn")
+strobe_mode = 3
+min_energy = 0.4
+max_energy = 5.5
+flash_period = 1.05
+bulb_mesh = NodePath("Bulb")
+
+[node name="Bulb" type="MeshInstance3D" parent="ArrowBoardTrailer/ArrowBeaconL"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon_bulb")
+
+[node name="ArrowBeaconR" type="OmniLight3D" parent="ArrowBoardTrailer" node_paths=PackedStringArray("bulb_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.96, 2.94, 0)
+light_color = Color(1, 0.68, 0.1, 1)
+light_energy = 4.0
+omni_range = 14.0
+omni_attenuation = 1.15
+script = ExtResource("2_warn")
+strobe_mode = 3
+min_energy = 0.4
+max_energy = 5.5
+flash_period = 1.05
+phase_offset = 0.35
+bulb_mesh = NodePath("Bulb")
+
+[node name="Bulb" type="MeshInstance3D" parent="ArrowBoardTrailer/ArrowBeaconR"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon_bulb")
+
+[node name="UtilityTruck" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 0, 6.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="TowTruckModel" parent="UtilityTruck" instance=ExtResource("15_tow_truck")]
 
 [node name="CabCollider" type="CollisionShape3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -2.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.33)
 shape = SubResource("BoxShape3D_truck_cab")
 
-[node name="WindshieldMesh" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, -2.95)
-mesh = SubResource("BoxMesh_truck_glass")
-
-[node name="BedFloorMesh" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0.9)
-mesh = SubResource("BoxMesh_bed_floor")
-
 [node name="BedFloorCollider" type="CollisionShape3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0.9)
 shape = SubResource("BoxShape3D_bed_floor")
 
-[node name="BedWallLeftMesh" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 1.125, 0.9)
-mesh = SubResource("BoxMesh_bed_side")
-
 [node name="BedWallLeftCollider" type="CollisionShape3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.12, 1.125, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.16, 1.24, 0.92)
 shape = SubResource("BoxShape3D_bed_side")
-
-[node name="BedWallRightMesh" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 1.125, 0.9)
-mesh = SubResource("BoxMesh_bed_side")
 
 [node name="BedWallRightCollider" type="CollisionShape3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.12, 1.125, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.16, 1.24, 0.92)
 shape = SubResource("BoxShape3D_bed_side")
 
-[node name="BedWallFrontMesh" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -0.92)
-mesh = SubResource("BoxMesh_bed_front")
-
 [node name="BedWallFrontCollider" type="CollisionShape3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.125, -0.92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, -1.04)
 shape = SubResource("BoxShape3D_bed_front")
 
-[node name="BedWallRearMesh" type="MeshInstance3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 2.72)
-mesh = SubResource("BoxMesh_bed_rear")
-
-[node name="BedWallRearCollider" type="CollisionShape3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, 2.72)
+[node name="BedWallRearLipCollider" type="CollisionShape3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 2.86)
 shape = SubResource("BoxShape3D_bed_rear")
 
-[node name="WheelFL" parent="UtilityTruck" instance=ExtResource("8_tire_model")]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.93, 0.36, -1.9)
-
-[node name="WheelFR" parent="UtilityTruck" instance=ExtResource("8_tire_model")]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.93, 0.36, -1.9)
-
-[node name="WheelRL" parent="UtilityTruck" instance=ExtResource("8_tire_model")]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.93, 0.36, 1.7)
-
-[node name="WheelRR" parent="UtilityTruck" instance=ExtResource("8_tire_model")]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.93, 0.36, 1.7)
-
-[node name="BedWorkLight" type="OmniLight3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.9)
-light_color = Color(0.75, 0.95, 0.82, 1)
-light_energy = 1.45
-omni_range = 7.5
+[node name="DropZoneGlow" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.985, 0.97)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_drop_zone")
 
 [node name="CollectionZone" type="Area3D" parent="UtilityTruck"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0.97)
 collision_layer = 0
 collision_mask = 4
 monitorable = false
@@ -446,126 +1565,357 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UtilityTruck/CollectionZone"]
 shape = SubResource("BoxShape3D_collection_zone")
 
+[node name="RoofAmberLight" type="OmniLight3D" parent="UtilityTruck" node_paths=PackedStringArray("bulb_mesh", "beam_halo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.72, -1.82)
+light_color = Color(1, 0.62, 0.08, 1)
+light_energy = 7.5
+omni_range = 24.0
+omni_attenuation = 1.05
+script = ExtResource("2_warn")
+strobe_mode = 0
+min_energy = 0.45
+max_energy = 9.0
+flash_period = 1.18
+bulb_mesh = NodePath("Bulb")
+beam_halo = NodePath("Halo")
+halo_min_opacity = 0.04
+halo_max_opacity = 0.26
+
+[node name="Bulb" type="MeshInstance3D" parent="UtilityTruck/RoofAmberLight"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon_bulb")
+
+[node name="Halo" type="MeshInstance3D" parent="UtilityTruck/RoofAmberLight"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0.34, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_strobe_halo")
+material_override = SubResource("ShaderMaterial_amber_halo")
+
+[node name="EmergencyLightbar" type="OmniLight3D" parent="UtilityTruck" node_paths=PackedStringArray("bulb_mesh", "secondary_bulb_mesh", "beam_halo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 2.66, -1.82)
+light_color = Color(1, 0.14, 0.12, 1)
+light_energy = 6.5
+omni_range = 22.0
+omni_attenuation = 1.05
+script = ExtResource("2_warn")
+strobe_mode = 1
+min_energy = 0.5
+max_energy = 8.2
+flash_period = 0.92
+bulb_mesh = NodePath("RedBulb")
+secondary_bulb_mesh = NodePath("BlueBulb")
+beam_halo = NodePath("Halo")
+color_primary = Color(1, 0.14, 0.12, 1)
+color_secondary = Color(0.16, 0.48, 1, 1)
+halo_min_opacity = 0.05
+halo_max_opacity = 0.28
+
+[node name="RedBulb" type="MeshInstance3D" parent="UtilityTruck/EmergencyLightbar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_red_bulb")
+
+[node name="BlueBulb" type="MeshInstance3D" parent="UtilityTruck/EmergencyLightbar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.18, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_blue_bulb")
+
+[node name="Halo" type="MeshInstance3D" parent="UtilityTruck/EmergencyLightbar"]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, 1, 0.52, 0.34, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_strobe_halo")
+material_override = SubResource("ShaderMaterial_rb_halo")
+
+[node name="RearCornerBeacon" type="OmniLight3D" parent="UtilityTruck" node_paths=PackedStringArray("bulb_mesh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 1.41, 2.84)
+light_color = Color(1, 0.62, 0.08, 1)
+light_energy = 2.8
+omni_range = 10.0
+omni_attenuation = 1.2
+script = ExtResource("2_warn")
+strobe_mode = 0
+min_energy = 0.25
+max_energy = 3.8
+flash_period = 1.18
+phase_offset = 0.42
+bulb_mesh = NodePath("Bulb")
+
+[node name="Bulb" type="MeshInstance3D" parent="UtilityTruck/RearCornerBeacon"]
+transform = Transform3D(0.45, 0, 0, 0, 0.45, 0, 0, 0, 0.45, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_beacon_bulb")
+
+[node name="WorkLightL" type="SpotLight3D" parent="UtilityTruck"]
+transform = Transform3D(-0.965926, -0.166366, 0.198267, 0, 0.766044, 0.642788, -0.258819, 0.620885, -0.739942, -0.68, 2.48, -0.96)
+light_color = Color(0.92, 0.96, 1, 1)
+light_energy = 5.6
+spot_range = 20.0
+spot_attenuation = 0.9
+spot_angle = 52.0
+spot_angle_attenuation = 0.65
+
+[node name="WorkLightR" type="SpotLight3D" parent="UtilityTruck"]
+transform = Transform3D(-0.965926, 0.166366, -0.198267, 0, 0.766044, 0.642788, 0.258819, 0.620885, -0.739942, 0.68, 2.48, -0.96)
+light_color = Color(0.92, 0.96, 1, 1)
+light_energy = 5.2
+spot_range = 18.0
+spot_attenuation = 0.92
+spot_angle = 50.0
+spot_angle_attenuation = 0.68
+
+[node name="WorkGlowL" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 2.49, -1.03)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_work_glow")
+
+[node name="WorkGlowR" type="MeshInstance3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 2.49, -1.03)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_work_glow")
+
+[node name="TruckHeadlights" type="SpotLight3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 0.992546, 0.121869, 0, -0.121869, 0.992546, 0, 1.24, -3.36)
+light_color = Color(1, 0.94, 0.78, 1)
+light_energy = 4.4
+spot_range = 24.0
+spot_attenuation = 0.95
+spot_angle = 38.0
+spot_angle_attenuation = 0.7
+
+[node name="BedWorkFill" type="OmniLight3D" parent="UtilityTruck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 1.0)
+light_color = Color(0.75, 0.98, 0.84, 1)
+light_energy = 2.0
+omni_range = 6.5
+
+[node name="CrashedSedan" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.935335, 0, 0.353764, 0, 1, 0, -0.353764, 0, -0.935335, 3.65, 0.0, -14.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="CrashedSedan" instance=ExtResource("19_crashed_sedan")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CrashedSedan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
+shape = SubResource("BoxShape3D_crashed_sedan")
+
+[node name="EngineSmoke" type="CPUParticles3D" parent="CrashedSedan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.85, -1.53)
+cast_shadow = 0
+amount = 28
+lifetime = 3.0
+preprocess = 1.6
+local_coords = false
+mesh = SubResource("QuadMesh_smoke_puff")
+emission_shape = 3
+emission_box_extents = Vector3(0.45, 0.12, 0.38)
+direction = Vector3(0.18, 1, 0.08)
+spread = 22.0
+gravity = Vector3(0.22, 0.42, 0)
+initial_velocity_min = 0.55
+initial_velocity_max = 1.05
+scale_amount_min = 0.75
+scale_amount_max = 2.2
+color_ramp = SubResource("Gradient_smoke_fade")
+
+[node name="IntactHeadlight" type="SpotLight3D" parent="CrashedSedan"]
+transform = Transform3D(1, 0, 0, 0, 0.990268, 0.139173, 0, -0.139173, 0.990268, 0.62, 0.69, -2.02)
+light_color = Color(1, 0.94, 0.76, 1)
+light_energy = 4.6
+spot_range = 19.0
+spot_attenuation = 0.95
+spot_angle = 32.0
+spot_angle_attenuation = 0.7
+
+[node name="HazardFlashFront" type="OmniLight3D" parent="CrashedSedan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.72, -1.96)
+light_color = Color(1, 0.54, 0.08, 1)
+light_energy = 2.4
+omni_range = 9.0
+omni_attenuation = 1.25
+script = ExtResource("2_warn")
+strobe_mode = 0
+min_energy = 0.05
+max_energy = 3.2
+flash_period = 0.94
+
+[node name="HazardFlashRear" type="OmniLight3D" parent="CrashedSedan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.78, 2.15)
+light_color = Color(1, 0.32, 0.08, 1)
+light_energy = 2.0
+omni_range = 8.5
+omni_attenuation = 1.25
+script = ExtResource("2_warn")
+strobe_mode = 0
+min_energy = 0.08
+max_energy = 2.8
+flash_period = 0.94
+
 [node name="AccidentBarriers" type="Node3D" parent="."]
 
 [node name="BarrierNorthLeft" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -4.6, 0, -19.5)
+transform = Transform3D(0.971338, 0, 0.237703, 0, 1, 0, -0.237703, 0, 0.971338, -4.3, 0.0, -21.5)
 
 [node name="BarrierNorthCenter" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, -20.2)
+transform = Transform3D(0.996802, 0, -0.079915, 0, 1, 0, 0.079915, 0, 0.996802, 2.1, 0.0, -22.2)
 
 [node name="BarrierNorthRight" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, 0.970296, 3.8, 0, -19.5)
+transform = Transform3D(0.961055, 0, -0.276356, 0, 1, 0, 0.276356, 0, 0.961055, 4.2, 0.0, -21.2)
 
-[node name="BarrierBeacon" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.848048, 0, 0.529919, 0, 1, 0, -0.529919, 0, 0.848048, -3.7, 0, -2.0)
+[node name="BarrierCrashGuard" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.900447, 0, 0.434966, 0, 1, 0, -0.434966, 0, 0.900447, -4.4, 0.0, -13.4)
 
-[node name="BarrierEastShoulder" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.927184, 0, -0.374607, 0, 1, 0, 0.374607, 0, 0.927184, 4.2, 0, -8.5)
+[node name="BarrierEastWork" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.935897, 0, -0.352274, 0, 1, 0, 0.352274, 0, 0.935897, 4.5, 0.0, -5.8)
 
-[node name="BarrierCrashSkewed" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.529919, 0, 0.848048, 0, 1, 0, -0.848048, 0, 0.529919, -4.4, 0, -12.5)
+[node name="BarrierWestBeacon" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.949235, 0, 0.314567, 0, 1, 0, -0.314567, 0, 0.949235, -4.5, 0.0, -2.5)
 
-[node name="BarrierSouthLeft" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
-transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -4.5, 0, 18.5)
+[node name="BarrierSouthEdge" parent="AccidentBarriers" instance=ExtResource("7_barrier")]
+transform = Transform3D(0.975897, 0, -0.21823, 0, 1, 0, 0.21823, 0, 0.975897, -4.6, 0.0, 18.2)
 
 [node name="NorthSceneFillLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.4, -12.0)
-light_color = Color(1, 0.68, 0.28, 1)
-light_energy = 1.6
-omni_range = 13.5
-omni_attenuation = 1.15
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.0, -12.6)
+light_color = Color(1, 0.74, 0.42, 1)
+light_energy = 3.4
+omni_range = 19.0
+omni_attenuation = 1.1
+
+[node name="WreckRimLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 2.2, -16.8)
+light_color = Color(0.55, 0.76, 1, 1)
+light_energy = 2.4
+omni_range = 14.0
+omni_attenuation = 1.2
 
 [node name="DebrisContainer" type="Node3D" parent="."]
 
 [node name="Cone_01" parent="DebrisContainer" instance=ExtResource("5_cone")]
-transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -2.4, 0.28, 7.2)
+transform = Transform3D(0.96639, 0, 0.257081, 0, 1, 0, -0.257081, 0, 0.96639, -2.1, 0.37, 2.2)
 
 [node name="Cone_02" parent="DebrisContainer" instance=ExtResource("5_cone")]
-transform = Transform3D(0.866025, 0.492404, 0.0868241, 0, 0.173648, -0.984808, -0.5, 0.852869, 0.150384, -0.8, 0.22, 2.4)
+transform = Transform3D(0.866025, 0.492404, 0.0868241, 0, 0.173648, -0.984808, -0.5, 0.852869, 0.150384, 1.2, 0.2, -1.8)
 
 [node name="Cone_03" parent="DebrisContainer" instance=ExtResource("5_cone")]
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -3.2, 0.28, -4.6)
+transform = Transform3D(0.867819, 0, -0.49688, 0, 1, 0, 0.49688, 0, 0.867819, -1.6, 0.37, -6.8)
 
 [node name="Cone_04" parent="DebrisContainer" instance=ExtResource("5_cone")]
-transform = Transform3D(0.642788, -0.754407, -0.133022, 0, 0.173648, -0.984808, 0.766044, 0.633022, 0.111619, 1.4, 0.22, -10.8)
-
-[node name="Crate_01" parent="DebrisContainer" instance=ExtResource("6_crate")]
-transform = Transform3D(0.882948, 0, 0.469472, 0, 1, 0, -0.469472, 0, 0.882948, -1.6, 0.22, 4.6)
-
-[node name="Crate_02" parent="DebrisContainer" instance=ExtResource("6_crate")]
-transform = Transform3D(0.743145, 0, -0.669131, 0, 1, 0, 0.669131, 0, 0.743145, 1.3, 0.22, -1.6)
-
-[node name="Crate_03" parent="DebrisContainer" instance=ExtResource("6_crate")]
-transform = Transform3D(0.438371, 0, 0.898794, 0, 1, 0, -0.898794, 0, 0.438371, -1.4, 0.22, -6.2)
-
-[node name="Crate_04" parent="DebrisContainer" instance=ExtResource("6_crate")]
-transform = Transform3D(0.951057, 0, -0.309017, 0, 1, 0, 0.309017, 0, 0.951057, 0.4, 0.22, -13.6)
+transform = Transform3D(0.642788, -0.754407, -0.133022, 0, 0.173648, -0.984808, 0.766044, 0.633022, 0.111619, 2.5, 0.2, -9.5)
 
 [node name="Tire_01" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -3.5, 0.16, 1.2)
+transform = Transform3D(0.939373, 0, 0.342898, 0, 1, 0, -0.342898, 0, 0.939373, -1.2, 0.13, 0.2)
 
 [node name="Tire_02" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(0.642788, 0, -0.766044, 0, 1, 0, 0.766044, 0, 0.642788, 0.5, 0.16, -3.8)
+transform = Transform3D(0.682221, 0, -0.731146, 0, 1, 0, 0.731146, 0, 0.682221, 2.2, 0.13, -4.6)
 
-[node name="Tire_03" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 2.4, 0.16, -7.2)
+[node name="Crate_01" parent="DebrisContainer" instance=ExtResource("6_crate")]
+transform = Transform3D(0.886995, 0, 0.461779, 0, 1, 0, -0.461779, 0, 0.886995, 0.9, 0.28, 1.4)
 
-[node name="Tire_04" parent="DebrisContainer" instance=ExtResource("4_tire")]
-transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -2.3, 0.16, -15.2)
+[node name="Crate_02" parent="DebrisContainer" instance=ExtResource("6_crate")]
+transform = Transform3D(0.738469, 0, -0.674288, 0, 1, 0, 0.674288, 0, 0.738469, -0.7, 0.28, -9.6)
+
+[node name="OilDrum_01" parent="DebrisContainer" instance=ExtResource("8_drum")]
+transform = Transform3D(0.983844, 0, 0.17903, 0, 1, 0, -0.17903, 0, 0.983844, 2.4, 0.45, -1.0)
+
+[node name="OilDrum_02" parent="DebrisContainer" instance=ExtResource("8_drum")]
+transform = Transform3D(0.813878, 0, -0.581035, 0, 1, 0, 0.581035, 0, 0.813878, -2.3, 0.45, -11.4)
+
+[node name="Bumper_01" parent="DebrisContainer" instance=ExtResource("13_bumper")]
+transform = Transform3D(0.942755, 0, 0.333487, 0, 1, 0, -0.333487, 0, 0.942755, -0.6, 0.18, -11.2)
+
+[node name="Bumper_02" parent="DebrisContainer" instance=ExtResource("13_bumper")]
+transform = Transform3D(0.847255, 0, -0.531186, 0, 1, 0, 0.531186, 0, 0.847255, 1.6, 0.18, -7.2)
+
+[node name="Triangle_01" parent="DebrisContainer" instance=ExtResource("14_triangle")]
+transform = Transform3D(0.961055, 0, 0.276356, 0, 1, 0, -0.276356, 0, 0.961055, 0.4, 0.22, -4.0)
 
 [node name="SpillContainer" type="Node3D" parent="."]
 
 [node name="OilSpill_01" parent="SpillContainer" instance=ExtResource("10_spill")]
-transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, -1.6, 0, 4.6)
+transform = Transform3D(0.975897, 0, 0.21823, 0, 1, 0, -0.21823, 0, 0.975897, 2.95, 0.0, -12.4)
+spill_type = 0
+patch_size = Vector2(2.4, 2.0)
 
-[node name="OilSpill_02" parent="SpillContainer" instance=ExtResource("10_spill")]
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 0.8, 0, -3.5)
-patch_size = Vector2(2.2, 1.8)
+[node name="CoolantSpill_01" parent="SpillContainer" instance=ExtResource("10_spill")]
+transform = Transform3D(0.939373, 0, -0.342898, 0, 1, 0, 0.342898, 0, 0.939373, 1.85, 0.0, -13.0)
+spill_type = 2
+patch_size = Vector2(1.8, 1.5)
 
 [node name="GlassSpill_01" parent="SpillContainer" instance=ExtResource("10_spill")]
-transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -1.9, 0, -7.8)
+transform = Transform3D(0.935897, 0, 0.352274, 0, 1, 0, -0.352274, 0, 0.935897, -1.4, 0.0, -7.8)
 spill_type = 1
-patch_size = Vector2(2, 2)
+patch_size = Vector2(2.2, 2.0)
+
+[node name="OilSpill_02" parent="SpillContainer" instance=ExtResource("10_spill")]
+transform = Transform3D(0.886995, 0, -0.461779, 0, 1, 0, 0.461779, 0, 0.886995, 1.9, 0.0, -2.6)
+spill_type = 0
+patch_size = Vector2(2.0, 1.8)
 
 [node name="GlassSpill_02" parent="SpillContainer" instance=ExtResource("10_spill")]
-transform = Transform3D(0.766044, 0, -0.642788, 0, 1, 0, 0.642788, 0, 0.766044, -0.4, 0, -11.8)
+transform = Transform3D(0.983844, 0, 0.17903, 0, 1, 0, -0.17903, 0, 0.983844, 0.2, 0.0, 1.8)
 spill_type = 1
-patch_size = Vector2(2.1, 1.9)
+patch_size = Vector2(1.9, 1.7)
 
 [node name="ConeSlotContainer" type="Node3D" parent="."]
 
 [node name="ConeSlot_01" parent="ConeSlotContainer" instance=ExtResource("11_cone_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 13.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 0, 14.5)
 
 [node name="ConeSlot_02" parent="ConeSlotContainer" instance=ExtResource("11_cone_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 11.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, 12.0)
 
 [node name="ConeSlot_03" parent="ConeSlotContainer" instance=ExtResource("11_cone_slot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, 8.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, 9.5)
+
+[node name="ConeSlot_04" parent="ConeSlotContainer" instance=ExtResource("11_cone_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0, 7.0)
+
+[node name="ConeSlot_05" parent="ConeSlotContainer" instance=ExtResource("11_cone_slot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, 4.5)
 
 [node name="ConeSupply" type="Node3D" parent="."]
 
 [node name="SpareCone_01" parent="ConeSupply" instance=ExtResource("5_cone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.28, 9.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0.37, 10.6)
 display_name = "封路锥桶"
 counts_for_cleanup = false
 
 [node name="SpareCone_02" parent="ConeSupply" instance=ExtResource("5_cone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.28, 9.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.15, 0.37, 10.9)
 display_name = "封路锥桶"
 counts_for_cleanup = false
 
 [node name="SpareCone_03" parent="ConeSupply" instance=ExtResource("5_cone")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0.28, 9.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0.37, 10.6)
+display_name = "封路锥桶"
+counts_for_cleanup = false
+
+[node name="SpareCone_04" parent="ConeSupply" instance=ExtResource("5_cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 0.37, 10.9)
+display_name = "封路锥桶"
+counts_for_cleanup = false
+
+[node name="SpareCone_05" parent="ConeSupply" instance=ExtResource("5_cone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.37, 11.5)
 display_name = "封路锥桶"
 counts_for_cleanup = false
 
 [node name="TrafficSpawner" type="Node3D" parent="."]
 script = ExtResource("12_traffic")
+vehicle_scene = ExtResource("20_traffic_sedan")
+vehicle_scenes = Array[PackedScene]([ExtResource("20_traffic_sedan"), ExtResource("21_traffic_suv"), ExtResource("22_traffic_box_truck")])
+vehicle_weights = Array[float]([0.5, 0.3, 0.2])
+danger_lane_x = 0.25
+safe_lane_x = -2.95
+spawn_z = 54.0
+end_z = -58.0
+spawn_interval_min = 3.2
+spawn_interval_max = 5.4
+initial_delay = 2.4
 
-[node name="Player" parent="." instance=ExtResource("3_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 12.0)
+[node name="Player" parent="." node_paths=PackedStringArray("tool_belt_label") instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.05, 12.6)
+tool_belt_label = NodePath("../GameHUD/HUDRoot/StatusPanel/VBox/ToolBeltLabel")
 
 [node name="GameHUD" type="CanvasLayer" parent="."]
 layer = 2
@@ -589,31 +1939,140 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.95, 0.1, 0.1, 0)
 
-[node name="ProgressLabel" type="Label" parent="GameHUD/HUDRoot"]
+[node name="MissionPanel" type="PanelContainer" parent="GameHUD/HUDRoot"]
 layout_mode = 1
-offset_left = 24.0
-offset_top = 20.0
-offset_right = 540.0
-offset_bottom = 54.0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 408.0
+offset_bottom = 136.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 24
-text = "已清理: 0 / 16"
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_card")
 
-[node name="RoadblockLabel" type="Label" parent="GameHUD/HUDRoot"]
-layout_mode = 1
-offset_left = 24.0
-offset_top = 56.0
-offset_right = 560.0
-offset_bottom = 88.0
+[node name="VBox" type="VBoxContainer" parent="GameHUD/HUDRoot/MissionPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="PhaseLabel" type="Label" parent="GameHUD/HUDRoot/MissionPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.36, 1)
+theme_override_font_sizes/font_size = 15
+text = "阶段 1/3 · 警戒封控"
+
+[node name="ProgressLabel" type="Label" parent="GameHUD/HUDRoot/MissionPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 21
+text = "已清理: 0 / 18"
+
+[node name="RoadblockLabel" type="Label" parent="GameHUD/HUDRoot/MissionPanel/VBox"]
+layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.78, 0.35, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 16
+text = "封路: 0/5 (未封路·注意来车)  |  险情: 0"
+
+[node name="MetaRow" type="HBoxContainer" parent="GameHUD/HUDRoot/MissionPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="FlareLabel" type="Label" parent="GameHUD/HUDRoot/MissionPanel/VBox/MetaRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.56, 0.32, 1)
+theme_override_font_sizes/font_size = 15
+text = "耀斑: 5/5 (已布设 0)"
+
+[node name="TimerLabel" type="Label" parent="GameHUD/HUDRoot/MissionPanel/VBox/MetaRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.85, 0.96, 1)
+theme_override_font_sizes/font_size = 15
+text = "耗时 00:00"
+
+[node name="ComboLabel" type="Label" parent="GameHUD/HUDRoot"]
+visible = false
+layout_mode = 1
+offset_left = 24.0
+offset_top = 166.0
+offset_right = 260.0
+offset_bottom = 198.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.48, 0.96, 0.74, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.92)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 20
-text = "封路: 0/3 (未封路·注意来车)  |  险情: 0"
+theme_override_font_sizes/font_size = 22
+text = "连击 x2  (10.0s)"
+
+[node name="StatusPanel" type="PanelContainer" parent="GameHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -356.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 104.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_status_card")
+
+[node name="VBox" type="VBoxContainer" parent="GameHUD/HUDRoot/StatusPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="SafetyBadgeLabel" type="Label" parent="GameHUD/HUDRoot/StatusPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.36, 0.32, 1)
+theme_override_font_sizes/font_size = 17
+text = "危险 · 未封控"
+horizontal_alignment = 2
+
+[node name="ToolBeltLabel" type="Label" parent="GameHUD/HUDRoot/StatusPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 0.96)
+theme_override_font_sizes/font_size = 16
+text = "▶[1] 搬运   [2] 清扫   [3] 耀斑 (5)"
+horizontal_alignment = 2
+
+[node name="ControlsHintLabel" type="Label" parent="GameHUD/HUDRoot/StatusPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.74, 0.82, 0.94, 0.78)
+theme_override_font_sizes/font_size = 13
+text = "[F]手电 [右键]轻放 [Shift]冲刺 [Q]切工具"
+horizontal_alignment = 2
+
+[node name="DispatchPanel" type="PanelContainer" parent="GameHUD/HUDRoot"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -52.0
+offset_right = 360.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dispatch_bar")
+
+[node name="DispatchLabel" type="Label" parent="GameHUD/HUDRoot/DispatchPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.38, 1)
+theme_override_font_sizes/font_size = 15
+text = "调度中心：东向主线夜间事故，请先布设锥桶与耀斑封控车道。"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="WarningLabel" type="Label" parent="GameHUD/HUDRoot"]
 visible = false
@@ -622,9 +2081,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -320.0
-offset_top = 92.0
+offset_top = 132.0
 offset_right = 320.0
-offset_bottom = 132.0
+offset_bottom = 174.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.95, 0.95, 1)
@@ -643,37 +2102,55 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -210.0
-offset_top = -175.0
-offset_right = 210.0
-offset_bottom = 175.0
+offset_left = -255.0
+offset_top = -225.0
+offset_right = 255.0
+offset_bottom = 225.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_settlement")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="GameHUD/HUDRoot/SettlementPanel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
+[node name="HeaderRow" type="HBoxContainer" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.38, 1, 0.56, 1)
-theme_override_font_sizes/font_size = 28
-text = "路段已畅通！工单结算"
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 1, 0.64, 1)
+theme_override_font_sizes/font_size = 26
+text = "路段已畅通 · 工单结算"
+vertical_alignment = 1
+
+[node name="GradeLabel" type="Label" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer/HeaderRow"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.24, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 48
+text = "S"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="DetailsLabel" type="Label" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 20
-text = "清障完成: 16 / 16"
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "清障完成: 18 / 18"
 horizontal_alignment = 1
 
 [node name="RestartButton" type="Button" parent="GameHUD/HUDRoot/SettlementPanel/VBoxContainer"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "重新开始 [R]"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxFlat_restart_btn")
+text = "再次出警 [R]"
 
 [node name="CompleteLabel" type="Label" parent="GameHUD/HUDRoot"]
 visible = false
@@ -698,38 +2175,29 @@ text = "路段已畅通！"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ControlsHintLabel" type="Label" parent="GameHUD/HUDRoot"]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -42.0
-offset_right = 760.0
-offset_bottom = -14.0
-grow_vertical = 0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.85, 0.88, 0.94, 0.72)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
-theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 15
-text = "WASD 移动 | Shift 冲刺 | F 手电筒 | 1/2 切换工具 | E/左键 搬运或按住清扫 | Esc 释放/锁定鼠标"
-
-[node name="GameManager" type="Node" parent="." node_paths=PackedStringArray("collection_zone", "debris_container", "spill_container", "cone_slot_container", "traffic_spawner", "progress_label", "roadblock_label", "warning_label", "damage_flash", "complete_label", "settlement_panel", "settlement_details_label", "restart_button")]
+[node name="GameManager" type="Node" parent="." node_paths=PackedStringArray("collection_zone", "debris_container", "spill_container", "cone_slot_container", "traffic_spawner", "progress_label", "roadblock_label", "warning_label", "damage_flash", "complete_label", "settlement_panel", "settlement_details_label", "restart_button", "timer_label", "combo_label", "dispatch_label", "phase_label", "flare_label", "safety_badge_label", "grade_label", "player_node")]
 script = ExtResource("1_gm")
 collection_zone = NodePath("../UtilityTruck/CollectionZone")
 debris_container = NodePath("../DebrisContainer")
 spill_container = NodePath("../SpillContainer")
 cone_slot_container = NodePath("../ConeSlotContainer")
 traffic_spawner = NodePath("../TrafficSpawner")
-progress_label = NodePath("../GameHUD/HUDRoot/ProgressLabel")
-roadblock_label = NodePath("../GameHUD/HUDRoot/RoadblockLabel")
+progress_label = NodePath("../GameHUD/HUDRoot/MissionPanel/VBox/ProgressLabel")
+roadblock_label = NodePath("../GameHUD/HUDRoot/MissionPanel/VBox/RoadblockLabel")
 warning_label = NodePath("../GameHUD/HUDRoot/WarningLabel")
 damage_flash = NodePath("../GameHUD/HUDRoot/DamageFlash")
 complete_label = NodePath("../GameHUD/HUDRoot/CompleteLabel")
 settlement_panel = NodePath("../GameHUD/HUDRoot/SettlementPanel")
 settlement_details_label = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/DetailsLabel")
 restart_button = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/RestartButton")
+timer_label = NodePath("../GameHUD/HUDRoot/MissionPanel/VBox/MetaRow/TimerLabel")
+combo_label = NodePath("../GameHUD/HUDRoot/ComboLabel")
+dispatch_label = NodePath("../GameHUD/HUDRoot/DispatchPanel/DispatchLabel")
+phase_label = NodePath("../GameHUD/HUDRoot/MissionPanel/VBox/PhaseLabel")
+flare_label = NodePath("../GameHUD/HUDRoot/MissionPanel/VBox/MetaRow/FlareLabel")
+safety_badge_label = NodePath("../GameHUD/HUDRoot/StatusPanel/VBox/SafetyBadgeLabel")
+grade_label = NodePath("../GameHUD/HUDRoot/SettlementPanel/VBoxContainer/HeaderRow/GradeLabel")
+player_node = NodePath("../Player")
 
 [node name="SfxController" type="Node" parent="."]
 script = ExtResource("9_sfx")

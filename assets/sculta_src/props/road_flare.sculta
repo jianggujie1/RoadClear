@@ -1,0 +1,42 @@
+# Compact highway incendiary road flare stick (~0.30m long along Y -> glTF -Z/+Z, ~0.045m diameter)
+# Laying flat on Z=0 (bottom flush at Z=0), centered X/Y. Burning ember tip points Sculta +Y (glTF -Z).
+
+ZC = 0.023
+
+# Main waxed red cardboard flare body
+flare_body = cyl(0.0205, 0.215, segs=18, axis=y, at=(0, -0.012, ZC))
+  | mat("flare_red", color=(0.82, 0.10, 0.08), metallic=0.05, roughness=0.62)
+
+# Dark warning print band wrapping around middle
+warning_band = cyl(0.0212, 0.048, segs=18, axis=y, at=(0, -0.020, ZC))
+  | mat("flare_band", color=(0.12, 0.12, 0.13), metallic=0.05, roughness=0.68)
+
+# Cream safety stripe ring next to warning band
+cream_band = cyl(0.0210, 0.012, segs=18, axis=y, at=(0, 0.016, ZC))
+  | mat("flare_stripe", color=(0.94, 0.88, 0.72), metallic=0.05, roughness=0.55)
+
+# Rear ribbed striker cap (-Y -> glTF +Z) with hexagonal anti-roll flange so flare looks grounded
+_cap_core = cyl(0.0225, 0.052, segs=18, axis=y, at=(0, -0.126, ZC))
+_cap_hex = cyl(0.0230, 0.016, segs=6, axis=y, at=(0, -0.108, ZC))
+_cap_ribs = [
+    box(0.004, 0.036, 0.004) | rot(0, i * 45.0, 0) | move(0.0218 * cos(i * pi / 4.0), -0.132, ZC + 0.0218 * sin(i * pi / 4.0))
+    for i in range(8)
+]
+striker_cap = _cap_core | add(_cap_hex) | add(_cap_ribs)
+  | mat("striker_cap", color=(0.16, 0.16, 0.18), metallic=0.10, roughness=0.72)
+
+# Crimped metallic front collar ring
+metal_collar = cyl(0.0218, 0.022, segs=18, axis=y, at=(0, 0.098, ZC))
+  | mat("collar_steel", color=(0.68, 0.70, 0.74), metallic=0.88, roughness=0.30)
+
+# Carbonized burnt nozzle sleeve
+burnt_tip = cone(0.0195, 0.014, 0.028, segs=16)
+  | rot(-90, 0, 0)
+  | move(0, 0.120, ZC)
+  | mat("charcoal", color=(0.10, 0.08, 0.07), metallic=0.05, roughness=0.95)
+
+# Glowing crimson-orange ember tip (+Y -> glTF -Z)
+ember_tip = sphere(0.0135, segs=12, rings=8)
+  | scale(1.0, 1.45, 1.0)
+  | move(0, 0.136, ZC)
+  | mat("flare_ember", color=(1.0, 0.28, 0.04), metallic=0.0, roughness=0.25, emissive=(1.0, 0.32, 0.06), emissive_strength=3.5)

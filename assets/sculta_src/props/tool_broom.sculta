@@ -1,0 +1,68 @@
+# First-person heavy street push broom (~1.45m handle length)
+# Origin (0,0,0) = player RIGHT-HAND GRIP on shaft!
+# Handle extends straight along Sculta Z (glTF Y): butt end at Z=+0.38, broom head collar at Z=-1.07 (total 1.45m).
+# Broom head angled cleanly toward Sculta +Y (glTF -Z) at 24 degrees so pushing forward puts bristles flat on road!
+
+# Main anodized yellow/black aluminum handle shaft
+shaft = cyl(0.0155, 1.38, segs=14, z0=-1.04)
+  | mat("broom_shaft_yellow", color=(0.92, 0.68, 0.08), metallic=0.55, roughness=0.34)
+
+# Textured dark rubber upper & mid hand grips (origin centered inside lower grip zone)
+_grip_main = cyl(0.0185, 0.24, segs=12, at=(0, 0, 0.00))
+_grip_end = cyl(0.0195, 0.16, segs=12, at=(0, 0, 0.29))
+_end_cap = sphere(0.0205, segs=10, rings=6) | move(0, 0, 0.37)
+_grip_ribs = [
+    torus(0.0190, 0.0022, segs=10, rings=4) | move(0, 0, -0.09 + i * 0.036)
+    for i in range(6)
+]
+rubber_grip = union([_grip_main, _grip_end, _end_cap] + _grip_ribs)
+  | mat("rubber_grip", color=(0.11, 0.115, 0.125), metallic=0.05, roughness=0.84)
+
+# Lower mounting collar & twin angled metal stabilizer brace struts (connecting shaft collar down to outer wood block)
+_collar = cyl(0.023, 0.095, segs=12, z0=-1.06)
+_upper_collar = cyl(0.021, 0.045, segs=10, z0=-0.87)
+_head_bracket = box(0.09, 0.06, 0.042) | rot(-24, 0, 0) | move(0, 0.015, -1.07)
+_strut_l = box(0.014, 0.014, 0.31) | rot(-6,  42, 0) | move(-0.105, 0.018, -0.96)
+_strut_r = box(0.014, 0.014, 0.31) | rot(-6, -42, 0) | move( 0.105, 0.018, -0.96)
+metal_hardware = union([_collar, _upper_collar, _head_bracket, _strut_l, _strut_r])
+  | mat("broom_steel", color=(0.30, 0.32, 0.36), metallic=0.88, roughness=0.34)
+
+# Hardwood broom head block (0.56m wide X, angled cleanly with bristles)
+_wood_block = box(0.56, 0.088, 0.056)
+  | bevel(sharp, 0.008, segs=1)
+  | rot(-24, 0, 0)
+  | move(0, 0.036, -1.095)
+hardwood_block = _wood_block
+  | mat("hardwood", color=(0.54, 0.34, 0.18), metallic=0.0, roughness=0.74)
+
+# Chunky safety-yellow synthetic bristle wedge (slightly flared toward sweeping edge)
+_bristle_prof = [
+    (-0.275, -0.040),
+    ( 0.275, -0.040),
+    ( 0.295,  0.040),
+    (-0.295,  0.040)
+]
+_bristle_core = loft([
+    (-0.105, [(-0.298, -0.058), (0.298, -0.058), (0.298, 0.058), (-0.298, 0.058)]),
+    ( 0.000, [(-0.274, -0.038), (0.274, -0.038), (0.274, 0.038), (-0.274, 0.038)])
+], segs=8)
+# Subtle vertical groove ribs along bristle face for crisp read in first-person
+_bristle_ribs = [
+    box(0.012, 0.014, 0.102, at=(-0.22 + i * 0.088, 0.050, -0.052))
+    for i in range(6)
+] + [
+    box(0.012, 0.014, 0.102, at=(-0.22 + i * 0.088, -0.050, -0.052))
+    for i in range(6)
+]
+bristles = _bristle_core
+  | add(_bristle_ribs)
+  | rot(-24, 0, 0)
+  | move(0, 0.046, -1.120)
+  | mat("bristle_yellow", color=(0.98, 0.72, 0.08), metallic=0.0, roughness=0.82)
+
+# High-vis dark-orange protective rubber bumper tip strip along bristle base band
+_band = box(0.568, 0.094, 0.018)
+  | rot(-24, 0, 0)
+  | move(0, 0.041, -1.112)
+bumper_band = _band
+  | mat("broom_orange_trim", color=(0.92, 0.30, 0.06), metallic=0.0, roughness=0.52)

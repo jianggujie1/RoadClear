@@ -4,30 +4,35 @@
 [ext_resource type="PackedScene" path="res://assets/models/cone.glb" id="2_cone_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cone_base"]
-size = Vector3(0.36, 0.06, 0.36)
+size = Vector3(0.37, 0.06, 0.37)
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_cone_body"]
-height = 0.62
+height = 0.66
 radius = 0.11
 
 [node name="DebrisCone" type="RigidBody3D"]
 collision_layer = 4
 collision_mask = 7
-mass = 2.5
+mass = 2.2
 continuous_cd = true
-linear_damp = 0.3
-angular_damp = 0.6
+linear_damp = 0.32
+angular_damp = 0.62
 script = ExtResource("1_debris")
 debris_type = 1
+item_category = 0
+weight_class = 0
 display_name = "反光锥桶"
+score_value = 70
+material_sfx = "plastic"
+counts_for_cleanup = true
 
 [node name="BaseCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33, 0)
 shape = SubResource("BoxShape3D_cone_base")
 
 [node name="BodyCollision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 shape = SubResource("CylinderShape3D_cone_body")
 
 [node name="Model" parent="." instance=ExtResource("2_cone_model")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)

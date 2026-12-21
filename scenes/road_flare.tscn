@@ -1,0 +1,125 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/road_flare.gd" id="1_flare"]
+[ext_resource type="PackedScene" path="res://assets/models/road_flare.glb" id="2_flare_model"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_flare"]
+radius = 0.032
+height = 0.308
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ember"]
+albedo_color = Color(1, 0.48, 0.18, 1)
+emission_enabled = true
+emission = Color(1, 0.22, 0.05, 1)
+emission_energy_multiplier = 5.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_ember"]
+material = SubResource("StandardMaterial3D_ember")
+radius = 0.028
+height = 0.056
+radial_segments = 10
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spark"]
+shading_mode = 0
+transparency = 1
+blend_mode = 1
+albedo_color = Color(1, 0.45, 0.14, 0.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spark"]
+material = SubResource("StandardMaterial3D_spark")
+size = Vector3(0.018, 0.018, 0.018)
+
+[sub_resource type="Gradient" id="Gradient_smoke_tex"]
+offsets = PackedFloat32Array(0, 0.42, 0.78, 1)
+colors = PackedColorArray(1, 1, 1, 0.88, 1, 1, 1, 0.42, 1, 1, 1, 0.1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_smoke"]
+gradient = SubResource("Gradient_smoke_tex")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_smoke"]
+transparency = 1
+depth_draw_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("GradientTexture2D_smoke")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_smoke"]
+material = SubResource("StandardMaterial3D_smoke")
+size = Vector2(0.26, 0.26)
+
+[sub_resource type="Gradient" id="Gradient_smoke_ramp"]
+offsets = PackedFloat32Array(0, 0.22, 0.65, 1)
+colors = PackedColorArray(1, 0.42, 0.22, 0.0, 0.98, 0.38, 0.24, 0.42, 0.62, 0.32, 0.28, 0.22, 0.42, 0.34, 0.34, 0.0)
+
+[node name="RoadFlare" type="RigidBody3D"]
+collision_layer = 8
+collision_mask = 1
+mass = 0.6
+linear_damp = 1.4
+angular_damp = 2.8
+script = ExtResource("1_flare")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0.032, 0)
+shape = SubResource("CapsuleShape3D_flare")
+
+[node name="MeshPivot" type="Node3D" parent="."]
+
+[node name="Model" parent="MeshPivot" instance=ExtResource("2_flare_model")]
+
+[node name="EmberTip" type="MeshInstance3D" parent="MeshPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.024, -0.148)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ember")
+
+[node name="FlareLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -0.14)
+visible = false
+light_color = Color(1, 0.24, 0.08, 1)
+light_energy = 4.2
+omni_range = 12.0
+omni_attenuation = 1.2
+
+[node name="SparkParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.15)
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 0.42
+local_coords = false
+mesh = SubResource("BoxMesh_spark")
+direction = Vector3(0, 1, -0.25)
+spread = 52.0
+gravity = Vector3(0, -6.2, 0)
+initial_velocity_min = 1.4
+initial_velocity_max = 3.2
+
+[node name="SmokeParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.15)
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.25
+local_coords = false
+mesh = SubResource("QuadMesh_smoke")
+direction = Vector3(0.15, 1, 0)
+spread = 22.0
+gravity = Vector3(0.12, 0.62, 0)
+initial_velocity_min = 0.32
+initial_velocity_max = 0.68
+scale_amount_min = 0.75
+scale_amount_max = 2.2
+color_ramp = SubResource("Gradient_smoke_ramp")
+
+[node name="SizzlePlayer" type="AudioStreamPlayer3D" parent="."]
+volume_db = -11.0
+max_distance = 14.0
+unit_size = 2.5

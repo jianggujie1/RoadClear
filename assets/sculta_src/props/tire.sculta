@@ -1,0 +1,68 @@
+# Chunky treaded highway tire lying flat on Z=0 (axis Z -> glTF Y)
+# Outer radius ~0.335m, height ~0.24m. Recessed steel rim with 5 lug bolts & ventilation slots.
+
+# Main tire carcass profile (revolved hollow torus-like section with flat tread crown)
+_carcass = revolve([
+    (0.195, 0.008),
+    (0.245, 0.000),
+    (0.295, 0.000),
+    (0.322, 0.016),
+    (0.326, 0.048),
+    (0.326, 0.192),
+    (0.322, 0.224),
+    (0.295, 0.240),
+    (0.245, 0.240),
+    (0.195, 0.232),
+    (0.195, 0.008)
+], segs=18)
+
+# Outer tread lugs (12 chunky staggered blocks for strong night silhouette at ARM64-friendly polycount)
+_lug_a = box(0.024, 0.068, 0.080)
+_treads_top = [
+    _lug_a | rot(0, 0, i * 30.0) | move(0.321 * cos(i * pi / 6.0), 0.321 * sin(i * pi / 6.0), 0.168)
+    for i in range(12)
+]
+_treads_bot = [
+    _lug_a | rot(0, 0, (i + 0.5) * 30.0) | move(0.321 * cos((i + 0.5) * pi / 6.0), 0.321 * sin((i + 0.5) * pi / 6.0), 0.072)
+    for i in range(12)
+]
+
+tire_rubber = _carcass
+  | add(_treads_top)
+  | add(_treads_bot)
+  | mat("tire_rubber", color=(0.09, 0.095, 0.105), metallic=0.05, roughness=0.90)
+
+# Recessed steel rim with lip and ventilation holes
+_rim_dish = revolve([
+    (0.036, 0.085),
+    (0.098, 0.085),
+    (0.168, 0.068),
+    (0.196, 0.032),
+    (0.200, 0.052),
+    (0.194, 0.188),
+    (0.200, 0.208),
+    (0.168, 0.172),
+    (0.098, 0.155),
+    (0.036, 0.155),
+    (0.036, 0.085)
+], segs=18)
+
+_vent = cyl(0.024, 0.24, segs=6, z0=0.0)
+_rim_vents = [_vent | move(0.142 * cos(i * 2 * pi / 6.0), 0.142 * sin(i * 2 * pi / 6.0), 0) for i in range(6)]
+
+steel_rim = _rim_dish | cut(_rim_vents)
+  | mat("steel_rim", color=(0.48, 0.51, 0.55), metallic=0.88, roughness=0.34)
+
+# Lug nuts & hub cap (visible from both top and bottom)
+_lug_top = cyl(0.011, 0.022, segs=6, z0=0.155)
+_lug_bot = cyl(0.011, 0.022, segs=6, z0=0.063)
+_lugs_top = [_lug_top | move(0.066 * cos(i * 2 * pi / 5.0), 0.066 * sin(i * 2 * pi / 5.0), 0) for i in range(5)]
+_lugs_bot = [_lug_bot | move(0.066 * cos(i * 2 * pi / 5.0), 0.066 * sin(i * 2 * pi / 5.0), 0) for i in range(5)]
+
+lug_nuts = union(_lugs_top + _lugs_bot)
+  | mat("lug_chrome", color=(0.76, 0.78, 0.82), metallic=0.95, roughness=0.22)
+
+hub_cap = cyl(0.042, 0.105, segs=16, z0=0.068)
+  | bevel(top_rim, 0.008, segs=1)
+  | bevel(bottom_rim, 0.008, segs=1)
+  | mat("hub_dark", color=(0.20, 0.22, 0.25), metallic=0.75, roughness=0.40)

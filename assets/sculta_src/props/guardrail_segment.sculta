@@ -1,0 +1,63 @@
+# Classic W-beam highway steel guardrail module (4.0m long along X, ~0.78m tall Z, anchored to Z=0)
+# Corrugated W-profile rail, offset timber/steel spacer blocks, 2 galvanized I-beam posts with baseplates & bolts.
+
+# Extrude W-beam corrugated cross-section along X (from -2.0 to +2.0)
+# Front traffic face faces +Y (or -Y); put rail on -Y side facing traffic cleanly, posts at +Y!
+_w_prof = [
+    ( 0.000, 0.450),
+    (-0.045, 0.468),
+    (-0.082, 0.520),
+    (-0.032, 0.595),
+    (-0.082, 0.670),
+    (-0.045, 0.722),
+    ( 0.000, 0.740),
+    ( 0.000, 0.718),
+    (-0.034, 0.703),
+    (-0.060, 0.668),
+    (-0.012, 0.595),
+    (-0.060, 0.522),
+    (-0.034, 0.487),
+    ( 0.000, 0.472)
+]
+_w_rail = extrude2d(_w_prof, -2.00, 2.00)
+  | rot(90, 0, 90)
+# Note: after rot(90, 0, 90), profile X -> world Y, profile Y -> world Z, extrusion Z -> world X!
+
+# Splice lap seam band in center
+_splice_bolts = [
+    cyl(0.012, 0.026, segs=6, axis=y, at=(x, -0.025, 0.595))
+    for x in [-1.00, 1.00]
+] + [
+    cyl(0.012, 0.026, segs=6, axis=y, at=(x, -0.072, z))
+    for (x, z) in [(-1.90, 0.522), (-1.90, 0.668), (1.90, 0.522), (1.90, 0.668)]
+]
+
+w_beam = _w_rail | mat("galv_rail", color=(0.68, 0.71, 0.74), metallic=0.84, roughness=0.38)
+
+bolts = union(_splice_bolts)
+  | mat("bolt_steel", color=(0.45, 0.47, 0.50), metallic=0.90, roughness=0.32)
+
+# Two galvanized steel I-beam posts at X=-1.00 and X=+1.00 anchored flush to Z=0
+def make_post(px) = union([
+    # Back flange, front flange, center web, cap plate, anchor baseplate
+    box(0.115, 0.016, 0.78, at=(px, 0.145, 0.39)),
+    box(0.115, 0.016, 0.78, at=(px, 0.235, 0.39)),
+    box(0.016, 0.090, 0.78, at=(px, 0.190, 0.39)),
+    box(0.125, 0.115, 0.016, at=(px, 0.190, 0.782)),
+    box(0.200, 0.200, 0.020, z0=0.0, at=(px, 0.190, 0.010))
+])
+
+posts = union([make_post(-1.00), make_post(1.00)])
+  | mat("galv_post", color=(0.54, 0.57, 0.60), metallic=0.80, roughness=0.46)
+
+# Offset blockout spacer blocks between rail and posts
+spacers = union([
+    box(0.130, 0.145, 0.30, at=(-1.00, 0.072, 0.595)),
+    box(0.130, 0.145, 0.30, at=( 1.00, 0.072, 0.595))
+]) | mat("spacer_block", color=(0.24, 0.22, 0.20), metallic=0.10, roughness=0.86)
+
+# Subtle yellow/amber delineator tabs mounted on top of the two posts
+reflectors = union([
+    box(0.085, 0.018, 0.065, at=(-1.00, -0.005, 0.745)),
+    box(0.085, 0.018, 0.065, at=( 1.00, -0.005, 0.745))
+]) | mat("guardrail_refl", color=(1.0, 0.72, 0.08), metallic=0.25, roughness=0.22, emissive=(1.0, 0.68, 0.06), emissive_strength=0.45)

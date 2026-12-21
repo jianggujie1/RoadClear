@@ -1,0 +1,61 @@
+# Fold-out emergency reflective red warning triangle on folding steel feet
+# ~0.45m wide X, ~0.42m tall Z, bottom flush at Z=0, centered X/Y.
+
+# Outer crimson reflective hollow triangle (extruded along Y, centered Y=0)
+_outer_tri = [
+    (-0.220, 0.045),
+    ( 0.220, 0.045),
+    ( 0.000, 0.420)
+]
+_inner_hole = [
+    (-0.140, 0.092),
+    ( 0.140, 0.092),
+    ( 0.000, 0.332)
+]
+_tri_body = extrude2d(_outer_tri, -0.015, 0.015, holes=[_inner_hole])
+  | rot(90, 0, 0)
+
+# Corner cap rounding pads (3 vertices)
+red_frame = _tri_body
+  | bevel(sharp, 0.004, segs=1)
+  | mat("warning_red", color=(0.95, 0.10, 0.08), metallic=0.15, roughness=0.22, emissive=(0.95, 0.12, 0.06), emissive_strength=0.55)
+
+# Inner fluorescent orange-red retro-reflective strip inset slightly proud on both faces
+_strip_out = [
+    (-0.172, 0.073),
+    ( 0.172, 0.073),
+    ( 0.000, 0.368)
+]
+_strip_in = [
+    (-0.144, 0.090),
+    ( 0.144, 0.090),
+    ( 0.000, 0.336)
+]
+reflective_core = extrude2d(_strip_out, -0.018, 0.018, holes=[_strip_in])
+  | rot(90, 0, 0)
+  | mat("warning_orange_core", color=(1.0, 0.32, 0.05), metallic=0.20, roughness=0.18, emissive=(1.0, 0.35, 0.05), emissive_strength=0.70)
+
+# Heavy weighted black plastic base bar + hinge boss
+_base_bar = box(0.36, 0.044, 0.042, z0=0.010)
+  | bevel(top_rim, 0.006, segs=1)
+_hinge_box = box(0.085, 0.054, 0.058, z0=0.008)
+
+# Four angled folding steel stabilizer legs radiating OUT from center hinge directly onto the 4 rubber foot pads
+_leg = box(0.215, 0.024, 0.012)
+_legs = [
+    _leg | rot(0, 0, -40) | move(-0.078,  0.065, 0.006),
+    _leg | rot(0, 0,  40) | move( 0.078,  0.065, 0.006),
+    _leg | rot(0, 0,  40) | move(-0.078, -0.065, 0.006),
+    _leg | rot(0, 0, -40) | move( 0.078, -0.065, 0.006)
+]
+# Rubber foot pads resting flush on Z=0 right under each leg tip
+_pads = [
+    box(0.036, 0.036, 0.010, at=(px, py, 0.005))
+    for (px, py) in [(-0.155, 0.130), (0.155, 0.130), (-0.155, -0.130), (0.155, -0.130)]
+]
+
+steel_stand = union([_base_bar, _hinge_box] + _legs)
+  | mat("stand_steel", color=(0.24, 0.26, 0.29), metallic=0.80, roughness=0.44)
+
+rubber_feet = union(_pads)
+  | mat("rubber_foot", color=(0.09, 0.095, 0.105), metallic=0.05, roughness=0.90)

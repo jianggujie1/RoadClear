@@ -1,0 +1,151 @@
+# RoadClear - Crashed Accident Centerpiece Sedan
+# Sculta coords: Z-up, +Y = FRONT (exports to glTF -Z), Z=0 = GROUND
+# Target: ~4.4m long, ~1.85m wide, ~1.42m tall, deep crimson metallic
+
+def make_tire(r=0.33, w=0.22, segs=14) = revolve([(r * 0.58, -w * 0.44), (r * 0.88, -w * 0.50), (r * 1.00, -w * 0.34), (r * 1.00, w * 0.34), (r * 0.88, w * 0.50), (r * 0.58, w * 0.44), (r * 0.58, -w * 0.44)], segs=segs) | rot(0, 90, 0)
+
+def make_rim(r=0.205, w=0.18, segs=12) = revolve([(0.0, -w * 0.34), (r * 0.36, -w * 0.34), (r * 0.42, -w * 0.20), (r * 0.88, -w * 0.24), (r * 1.02, -w * 0.45), (r * 1.02, w * 0.45), (r * 0.88, w * 0.24), (r * 0.42, w * 0.20), (r * 0.36, w * 0.46), (0.0, w * 0.46)], segs=segs) | rot(0, 90, 0)
+
+def side_extrude(pts, w) = extrude2d(pts, -w * 0.5, w * 0.5) | rot(90, 0, 90)
+
+# --- Main Body Shell (crimson metallic, wheel arches cut, front-left slightly shortened/crushed) ---
+_body_prof = [
+  (-2.14, 0.30),
+  (-1.88, 0.26),
+  ( 1.72, 0.26),
+  ( 1.96, 0.36),
+  ( 1.98, 0.68),
+  ( 1.78, 0.78),
+  ( 0.92, 0.84),
+  ( 0.34, 1.38),
+  (-0.08, 1.42),
+  (-0.78, 1.40),
+  (-1.38, 0.96),
+  (-2.06, 0.88),
+  (-2.18, 0.72),
+  (-2.18, 0.44)
+]
+_wcut_fl = cyl(0.41, 0.80, segs=14, axis=x, at=(-0.78, 1.32, 0.33))
+_wcut_fr = cyl(0.41, 0.80, segs=14, axis=x, at=( 0.78, 1.32, 0.33))
+_wcut_rl = cyl(0.40, 0.80, segs=14, axis=x, at=(-0.78, -1.32, 0.33))
+_wcut_rr = cyl(0.40, 0.80, segs=14, axis=x, at=( 0.78, -1.32, 0.33))
+
+# Carve out front-left impact bay under the popped hood
+_crush_cut = box(0.95, 0.80, 0.42) | rot(-6, 12, -14) | move(-0.66, 1.96, 0.72)
+
+body_shell = side_extrude(_body_prof, 1.76)
+  | cut([_wcut_fl, _wcut_fr, _wcut_rl, _wcut_rr, _crush_cut])
+  | bevel(sharp, 0.032, segs=1)
+  | mat("crimson_metallic", color=(0.66, 0.11, 0.14), metallic=0.62, roughness=0.30)
+  | smooth(angle=34)
+
+# Exposed crumpled dark steel/primer inner fender scrape on front-left corner
+damage_scrape = union([
+  box(0.44, 0.62, 0.24) | rot(8, -12, 16) | move(-0.62, 1.68, 0.64),
+  box(0.18, 0.48, 0.16) | rot(-4, 18, -22) | move(-0.82, 1.72, 0.56)
+]) | mat("damaged_metal", color=(0.24, 0.25, 0.27), metallic=0.72, roughness=0.58)
+
+# Dark engine bay core visible under the popped-open hood
+engine_bay = union([
+  box(1.16, 0.86, 0.28, at=(0.04, 1.44, 0.62)),
+  box(0.62, 0.46, 0.14) | rot(0, 6, 4) | move(0.06, 1.40, 0.78),
+  box(1.18, 0.12, 0.34) | rot(0, 8, -10) | move(0.04, 1.88, 0.60),
+  cyl(0.09, 0.26, segs=10, axis=z, at=(-0.28, 1.62, 0.72)),
+  box(0.24, 0.20, 0.16, at=(0.40, 1.62, 0.74))
+]) | mat("engine_dark", color=(0.12, 0.13, 0.15), metallic=0.55, roughness=0.68)
+
+# Popped-open & buckled/creased hood (two angled panels for authentic wreck silhouette!)
+_hood_rear = box(1.52, 0.52, 0.045) | rot(-20, -4, 3) | move(-0.02, 1.18, 0.96)
+_hood_front = box(1.48, 0.54, 0.045) | rot(10, 7, -6) | move(-0.05, 1.64, 0.99)
+buckled_hood = union([_hood_rear, _hood_front])
+  | bevel(sharp, 0.012, segs=1)
+  | mat("crimson_metallic", color=(0.66, 0.11, 0.14), metallic=0.62, roughness=0.30)
+  | smooth(angle=32)
+
+# Crumpled twisted front bumper (shifted & yawed off the left front corner!)
+front_bumper_wrecked = union([
+  box(1.66, 0.30, 0.28) | rot(6, -9, -11) | move(0.08, 2.02, 0.36),
+  # Torn lower air dam lip hanging crookedly
+  box(0.76, 0.18, 0.10) | rot(14, 12, -24) | move(-0.46, 2.08, 0.20)
+]) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
+
+# Hanging detached front grille piece
+grille_wrecked = box(0.84, 0.08, 0.22) | rot(12, -14, -12) | move(0.06, 2.04, 0.58) | mat("chrome_trim", color=(0.74, 0.77, 0.81), metallic=0.88, roughness=0.28)
+
+# Intact rear bumper + lower diffuser + exhaust tip
+rear_bumper = box(1.82, 0.26, 0.30, at=(0, -2.14, 0.36)) | bevel(sharp, 0.04, segs=1) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
+exhaust_tip = cyl(0.048, 0.16, segs=10, axis=y, at=(0.56, -2.26, 0.25)) | mat("chrome_trim", color=(0.74, 0.77, 0.81), metallic=0.88, roughness=0.28)
+
+# --- Wheels (3 intact + front-left crooked & cambered, all grounded >= Z=0.00) ---
+_wt = make_tire(0.33, 0.22, segs=14)
+_wr = make_rim(0.205, 0.18, segs=12)
+
+tires_intact = union([
+  _wt | move( 0.82,  1.32, 0.33),
+  _wt | move(-0.82, -1.32, 0.33),
+  _wt | move( 0.82, -1.32, 0.33)
+]) | mat("rubber_tire", color=(0.07, 0.07, 0.08), metallic=0.0, roughness=0.88) | smooth(angle=45)
+
+rims_intact = union([
+  _wr | move( 0.82,  1.32, 0.33),
+  _wr | move(-0.82, -1.32, 0.33),
+  _wr | move( 0.82, -1.32, 0.33)
+]) | mat("alloy_rim", color=(0.72, 0.75, 0.80), metallic=0.85, roughness=0.28) | smooth(angle=38)
+
+# Crooked knocked-in front-left wheel (lifted slightly so bottom sits flush at Z=0.00!)
+tire_fl_crooked = _wt | rot(0, 14, -26) | move(-0.80, 1.24, 0.339) | mat("rubber_tire", color=(0.07, 0.07, 0.08), metallic=0.0, roughness=0.88) | smooth(angle=45)
+rim_fl_crooked = _wr | rot(0, 14, -26) | move(-0.80, 1.24, 0.339) | mat("alloy_rim", color=(0.72, 0.75, 0.80), metallic=0.85, roughness=0.28) | smooth(angle=38)
+
+# --- Glass (windshield, rear window, side windows) + subtle crack accent ---
+windshield = box(1.50, 0.055, 0.74) | rot(46.5, 0, 0) | move(0, 0.64, 1.12) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+rear_glass = box(1.46, 0.055, 0.68) | rot(-51.5, 0, 0) | move(0, -1.07, 1.18) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+
+# Spiderweb crack streak on lower-left windshield
+ws_crack = union([
+  box(0.025, 0.02, 0.32) | rot(46.5, 18, 22) | move(-0.36, 0.72, 1.06),
+  box(0.020, 0.02, 0.24) | rot(46.5, -26, -15) | move(-0.30, 0.73, 1.04)
+]) | mat("glass_crack", color=(0.72, 0.82, 0.88), metallic=0.1, roughness=0.15)
+
+_sw_f = [(0.02, 0.90), (0.76, 0.88), (0.28, 1.32), (0.02, 1.32)]
+_sw_r = [(-1.14, 0.94), (-0.10, 0.90), (-0.10, 1.32), (-0.72, 1.31)]
+side_windows = union([
+  side_extrude(_sw_f, 0.06) | move(-0.87, 0, 0),
+  side_extrude(_sw_f, 0.06) | move( 0.87, 0, 0),
+  side_extrude(_sw_r, 0.06) | move(-0.87, 0, 0),
+  side_extrude(_sw_r, 0.06) | move( 0.87, 0, 0)
+]) | mat("tinted_glass", color=(0.06, 0.09, 0.13), metallic=0.20, roughness=0.08)
+
+# --- Side Mirrors (left mirror crooked!), Door Handles & Panel Trim ---
+side_mirrors = union([
+  box(0.16, 0.12, 0.10) | rot(18, -14, -22) | move(-0.94, 0.68, 0.92),
+  box(0.16, 0.12, 0.10) | move( 0.95, 0.70, 0.95)
+]) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
+
+door_handles = union([
+  box(0.04, 0.16, 0.04, at=(-0.895, 0.06, 0.78)),
+  box(0.04, 0.16, 0.04, at=(-0.895, -0.78, 0.79)),
+  box(0.04, 0.16, 0.04, at=( 0.895, 0.06, 0.78)),
+  box(0.04, 0.16, 0.04, at=( 0.895, -0.78, 0.79))
+]) | mat("chrome_trim", color=(0.74, 0.77, 0.81), metallic=0.88, roughness=0.28)
+
+# Subtle dark underbody rockers
+rockers = union([
+  box(0.10, 1.72, 0.08, at=(-0.85, 0, 0.27)),
+  box(0.10, 1.72, 0.08, at=( 0.85, 0, 0.27))
+]) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
+
+# --- Lights (intact right headlight, shattered dark left socket, glowing intact red taillights + hazard amber) ---
+headlight_r = box(0.32, 0.10, 0.12) | rot(0, 0, -8) | move(0.62, 1.94, 0.69) | mat("headlight_emissive", color=(0.98, 0.96, 0.88), metallic=0.1, roughness=0.12, emissive=(1.0, 0.94, 0.82), emissive_strength=1.9)
+headlight_l_broken = box(0.28, 0.10, 0.12) | rot(10, 16, 20) | move(-0.66, 1.88, 0.62) | mat("dark_plastic", color=(0.10, 0.11, 0.13), metallic=0.18, roughness=0.68)
+
+rear_taillights = union([
+  box(0.38, 0.08, 0.13, at=(-0.60, -2.14, 0.74)),
+  box(0.38, 0.08, 0.13, at=( 0.60, -2.14, 0.74)),
+  box(0.22, 0.06, 0.04, at=(0, -1.42, 0.96))
+]) | mat("taillight_emissive", color=(0.86, 0.08, 0.08), metallic=0.1, roughness=0.18, emissive=(1.0, 0.12, 0.08), emissive_strength=2.0)
+
+hazard_amber = union([
+  box(0.14, 0.06, 0.06, at=(-0.78, -2.14, 0.74)),
+  box(0.14, 0.06, 0.06, at=( 0.78, -2.14, 0.74)),
+  box(0.14, 0.07, 0.06, at=( 0.79,  1.92, 0.69))
+]) | mat("amber_emissive", color=(0.98, 0.60, 0.06), metallic=0.1, roughness=0.16, emissive=(1.0, 0.56, 0.04), emissive_strength=2.4)

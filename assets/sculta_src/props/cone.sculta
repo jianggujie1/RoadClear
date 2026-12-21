@@ -1,0 +1,50 @@
+# Heavy octagonal rubber base + tapered highway traffic cone with recessed white reflective bands
+# Sculta Z-up, meters. Bottom flush at Z=0, centered X/Y. Exported GLB: Y-up, ~0.36m base, ~0.72m tall.
+
+_base_hex = cyl(0.20, 0.046, segs=8, z0=0)
+  | rot(0, 0, 22.5)
+  | bevel(top_rim, 0.012, segs=1)
+_foot_pads = box(0.06, 0.05, 0.014, at=[(0.155*cos(i*pi/2), 0.155*sin(i*pi/2), 0.007) for i in range(4)])
+base = _base_hex | add(_foot_pads)
+  | mat("rubber_base", color=(0.10, 0.105, 0.115), metallic=0.05, roughness=0.88)
+
+# Collar transition ring sitting on base
+collar = revolve([
+    (0.145, 0.038),
+    (0.150, 0.052),
+    (0.132, 0.070),
+    (0.122, 0.074),
+    (0.105, 0.074),
+    (0.105, 0.038),
+    (0.145, 0.038)
+], segs=24)
+  | mat("orange_dark", color=(0.86, 0.24, 0.04), metallic=0.0, roughness=0.52)
+
+# Lower cone body (base to band 1)
+cone_bot = cone(0.126, 0.094, 0.258, segs=24, z0=0.062)
+  | mat("safety_orange", color=(0.98, 0.30, 0.04), metallic=0.0, roughness=0.40)
+
+# Lower reflective band (recessed slightly relative to step collar, crisp high-vis white)
+band_low = cone(0.093, 0.076, 0.135, segs=24, z0=0.315)
+  | mat("reflective_white", color=(0.95, 0.96, 0.98), metallic=0.15, roughness=0.22, emissive=(0.85, 0.88, 0.92), emissive_strength=0.12)
+
+# Middle cone section (between bands)
+cone_mid = cone(0.077, 0.065, 0.090, segs=24, z0=0.445)
+  | mat("safety_orange", color=(0.98, 0.30, 0.04), metallic=0.0, roughness=0.40)
+
+# Upper reflective band
+band_high = cone(0.064, 0.051, 0.105, segs=24, z0=0.530)
+  | mat("reflective_white", color=(0.95, 0.96, 0.98), metallic=0.15, roughness=0.22, emissive=(0.85, 0.88, 0.92), emissive_strength=0.12)
+
+# Top grab collar & rounded lip with hollow bore
+top_cap = revolve([
+    (0.022, 0.625),
+    (0.052, 0.625),
+    (0.042, 0.706),
+    (0.045, 0.714),
+    (0.036, 0.720),
+    (0.025, 0.720),
+    (0.022, 0.708),
+    (0.022, 0.625)
+], segs=24)
+  | mat("safety_orange", color=(0.98, 0.30, 0.04), metallic=0.0, roughness=0.40)

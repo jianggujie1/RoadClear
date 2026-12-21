@@ -1,6 +1,10 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/road_flare.tscn" id="2_flare"]
+[ext_resource type="PackedScene" path="res://assets/models/tool_flashlight.glb" id="3_flashlight_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/tool_broom.glb" id="4_broom_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/road_flare.glb" id="5_flare_glb"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.38
@@ -9,11 +13,11 @@ height = 1.75
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rain"]
 transparency = 1
 shading_mode = 0
-albedo_color = Color(0.68, 0.78, 0.94, 0.24)
+albedo_color = Color(0.68, 0.80, 0.98, 0.22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rain"]
 material = SubResource("StandardMaterial3D_rain")
-size = Vector3(0.012, 0.42, 0.012)
+size = Vector3(0.011, 0.48, 0.011)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_joy_base"]
 bg_color = Color(0.12, 0.15, 0.2, 0.42)
@@ -34,38 +38,61 @@ corner_radius_top_right = 34
 corner_radius_bottom_right = 34
 corner_radius_bottom_left = 34
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_broom_handle"]
-albedo_color = Color(0.76, 0.48, 0.2, 1)
-roughness = 0.65
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flash_lens"]
+albedo_color = Color(1, 0.96, 0.84, 1)
+emission_enabled = true
+emission = Color(1, 0.95, 0.8, 1)
+emission_energy_multiplier = 3.2
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_broom_handle"]
-material = SubResource("StandardMaterial3D_broom_handle")
-top_radius = 0.015
-bottom_radius = 0.017
-height = 0.72
-radial_segments = 10
+[sub_resource type="CylinderMesh" id="CylinderMesh_flash_lens"]
+material = SubResource("StandardMaterial3D_flash_lens")
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.008
+radial_segments = 12
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_broom_block"]
-albedo_color = Color(0.2, 0.23, 0.27, 1)
-roughness = 0.55
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glove"]
+albedo_color = Color(0.88, 0.56, 0.10, 1)
+roughness = 0.72
 
-[sub_resource type="BoxMesh" id="BoxMesh_broom_block"]
-material = SubResource("StandardMaterial3D_broom_block")
-size = Vector3(0.22, 0.045, 0.058)
+[sub_resource type="BoxMesh" id="BoxMesh_glove"]
+material = SubResource("StandardMaterial3D_glove")
+size = Vector3(0.068, 0.048, 0.095)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_broom_bristles"]
-albedo_color = Color(0.72, 0.66, 0.5, 1)
-roughness = 0.9
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.08, 0.1, 0.14, 0.68)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
-[sub_resource type="BoxMesh" id="BoxMesh_broom_bristles"]
-material = SubResource("StandardMaterial3D_broom_bristles")
-size = Vector3(0.21, 0.07, 0.048)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_charge_fill"]
+bg_color = Color(1, 0.72, 0.2, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sweep_fill"]
+bg_color = Color(0.35, 0.96, 0.78, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stamina_fill"]
+bg_color = Color(0.88, 0.93, 1, 0.78)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_player")
+flare_scene = ExtResource("2_flare")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
@@ -78,60 +105,81 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 current = true
 fov = 75.0
 near = 0.05
-far = 120.0
+far = 220.0
 
-[node name="BroomModel" type="Node3D" parent="Head/Camera3D"]
-transform = Transform3D(0.94, 0.24, -0.24, -0.18, 0.94, 0.28, 0.29, -0.22, 0.93, 0.34, -0.28, -0.54)
+[node name="ToolRig" type="Node3D" parent="Head/Camera3D"]
+
+[node name="FlashlightModel" type="Node3D" parent="Head/Camera3D/ToolRig"]
+transform = Transform3D(0.985, 0, 0.174, 0, 1, 0, -0.174, 0, 0.985, -0.30, -0.24, -0.42)
+
+[node name="MeshPivot" type="Node3D" parent="Head/Camera3D/ToolRig/FlashlightModel"]
+
+[node name="Model" parent="Head/Camera3D/ToolRig/FlashlightModel/MeshPivot" instance=ExtResource("3_flashlight_glb")]
+transform = Transform3D(1.18, 0, 0, 0, 1.18, 0, 0, 0, 1.18, 0, 0, 0)
+
+[node name="LensMesh" type="MeshInstance3D" parent="Head/Camera3D/ToolRig/FlashlightModel/MeshPivot"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, -0.145)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_flash_lens")
+mesh = SubResource("CylinderMesh_flash_lens")
+
+[node name="HandModel" type="Node3D" parent="Head/Camera3D/ToolRig"]
+transform = Transform3D(0.96, -0.14, -0.24, 0.18, 0.96, 0.2, 0.21, -0.24, 0.95, 0.30, -0.28, -0.46)
+
+[node name="MeshPivot" type="Node3D" parent="Head/Camera3D/ToolRig/HandModel"]
+
+[node name="BroomModel" type="Node3D" parent="Head/Camera3D/ToolRig"]
+transform = Transform3D(0.84, 0.44, -0.32, -0.38, 0.88, 0.29, 0.39, -0.12, 0.91, 0.44, -0.24, -0.48)
 visible = false
 
-[node name="HandleMesh" type="MeshInstance3D" parent="Head/Camera3D/BroomModel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-cast_shadow = 0
-mesh = SubResource("CylinderMesh_broom_handle")
+[node name="MeshPivot" type="Node3D" parent="Head/Camera3D/ToolRig/BroomModel"]
+transform = Transform3D(0.36, -0.14, -0.06, 0.13, 0.28, 0.22, -0.04, -0.23, 0.30, -0.10, 0.20, -0.24)
 
-[node name="BrushBlock" type="MeshInstance3D" parent="Head/Camera3D/BroomModel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.29, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_broom_block")
+[node name="Model" parent="Head/Camera3D/ToolRig/BroomModel/MeshPivot" instance=ExtResource("4_broom_glb")]
 
-[node name="Bristles" type="MeshInstance3D" parent="Head/Camera3D/BroomModel"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.345, 0)
-cast_shadow = 0
-mesh = SubResource("BoxMesh_broom_bristles")
+[node name="FlareModel" type="Node3D" parent="Head/Camera3D/ToolRig"]
+transform = Transform3D(0.94, -0.10, -0.33, 0.15, 0.97, 0.19, 0.30, -0.23, 0.92, 0.30, -0.24, -0.46)
+visible = false
+
+[node name="MeshPivot" type="Node3D" parent="Head/Camera3D/ToolRig/FlareModel"]
+transform = Transform3D(1, 0, 0, 0, 0.906308, -0.422618, 0, 0.422618, 0.906308, 0, 0, 0)
+
+[node name="Model" parent="Head/Camera3D/ToolRig/FlareModel/MeshPivot" instance=ExtResource("5_flare_glb")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, -0.02, 0)
 
 [node name="Flashlight" type="SpotLight3D" parent="Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, -0.15, -0.1)
-light_color = Color(1, 0.97, 0.9, 1)
-light_energy = 4.5
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, -0.14, -0.12)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 5.2
 shadow_enabled = true
-spot_range = 34.0
-spot_attenuation = 0.85
+spot_range = 42.0
+spot_attenuation = 0.82
 spot_angle = 36.0
 spot_angle_attenuation = 0.65
 
 [node name="InteractRay" type="RayCast3D" parent="Head"]
-target_position = Vector3(0, 0, -3.5)
+target_position = Vector3(0, 0, -3.6)
 collision_mask = 5
 collide_with_areas = true
 
 [node name="HoldPoint" type="Marker3D" parent="Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -1.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, -1.25)
 
 [node name="RainParticles" type="CPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, -3.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, -3.5)
 cast_shadow = 0
-amount = 72
-lifetime = 0.72
-preprocess = 0.5
+amount = 110
+lifetime = 0.78
+preprocess = 0.6
 local_coords = false
 mesh = SubResource("BoxMesh_rain")
 emission_shape = 3
-emission_box_extents = Vector3(7, 0.5, 7)
+emission_box_extents = Vector3(9, 0.6, 9)
 direction = Vector3(0.08, -1, 0.04)
-spread = 4.0
+spread = 4.5
 gravity = Vector3(0, 0, 0)
-initial_velocity_min = 11.0
-initial_velocity_max = 14.0
+initial_velocity_min = 12.0
+initial_velocity_max = 15.5
 
 [node name="PlayerHUD" type="CanvasLayer" parent="."]
 layer = 1
@@ -193,6 +241,64 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 0.9)
 
+[node name="ChargeBar" type="ProgressBar" parent="PlayerHUD/HUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -76.0
+offset_top = 24.0
+offset_right = 76.0
+offset_bottom = 34.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_charge_fill")
+show_percentage = false
+
+[node name="SweepBar" type="ProgressBar" parent="PlayerHUD/HUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -76.0
+offset_top = 24.0
+offset_right = 76.0
+offset_bottom = 34.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_sweep_fill")
+show_percentage = false
+
+[node name="StaminaBar" type="ProgressBar" parent="PlayerHUD/HUDRoot"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -54.0
+offset_right = 90.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_stamina_fill")
+value = 100.0
+show_percentage = false
+
 [node name="PromptLabel" type="Label" parent="PlayerHUD/HUDRoot"]
 visible = false
 layout_mode = 1
@@ -201,37 +307,61 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -115.0
-offset_right = 220.0
-offset_bottom = -75.0
+offset_left = -310.0
+offset_top = -114.0
+offset_right = 310.0
+offset_bottom = -72.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.95, 0.78, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 22
-text = "[E] 拾取 轮胎"
+theme_override_font_sizes/font_size = 21
+text = "[E / 左键] 拾取 轮胎 · 重型"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ToolLabel" type="Label" parent="PlayerHUD/HUDRoot"]
+visible = false
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -310.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = 54.0
-grow_horizontal = 0
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -152.0
+offset_right = 260.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.92, 0.95, 1, 0.95)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 20
-text = "▶ [1] 搬运   [2] 清扫"
+theme_override_font_sizes/font_size = 18
+text = "▶[1] 搬运   [2] 清扫   [3] 耀斑 (5)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FlareBadge" type="Label" parent="PlayerHUD/HUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 54.0
+offset_right = -24.0
+offset_bottom = 82.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.56, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "道路耀斑: 5 / 5"
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -284,7 +414,7 @@ offset_bottom = -52.0
 grow_horizontal = 0
 grow_vertical = 0
 focus_mode = 0
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "拾取 / 丢出"
 
 [node name="FlashlightButton" type="Button" parent="TouchHUD/TouchRoot"]
